@@ -29,8 +29,8 @@ async function headOnEachPage<T>(read: () => T): Promise<Record<'en' | 'es', T>>
     return value
   }
 
-  const es = await readAt('/es')
-  return { en: await readAt('/'), es }
+  const spanish = await readAt('/es')
+  return { en: await readAt('/'), es: spanish }
 }
 
 function attribute(selector: string, name: string) {
