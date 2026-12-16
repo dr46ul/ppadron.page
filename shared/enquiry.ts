@@ -81,6 +81,12 @@ export type EnquiryField = keyof Enquiry
 
 export const FIELDS = z.keyof(schema).options
 
+/** An Enquiry as it is being written: every field as typed, before any rule. */
+export type EnquiryDraft = Record<EnquiryField, string>
+
+/** How far a submitted Enquiry has got. */
+export type EnquiryState = 'idle' | 'sending' | 'sent' | 'failed'
+
 /** The first rule each failing field broke. */
 export type EnquiryFailures = Partial<Record<EnquiryField, EnquiryRule>>
 

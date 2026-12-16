@@ -102,7 +102,7 @@ const year = computed(() => d(visitedAt.value, { key: 'year', timeZone: timeZone
 function focusPrompt(event: MouseEvent) {
   if (event instanceof PointerEvent && event.pointerType === 'touch')
     return
-  if (window.getSelection()!.toString())
+  if (hasSelection())
     return
   promptBar.value?.focus()
 }

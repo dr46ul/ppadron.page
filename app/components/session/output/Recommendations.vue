@@ -1,5 +1,8 @@
 <script lang="ts" setup>
 import type { Recommendation } from '~/data/recommendations'
+// Imported rather than auto-imported: used in the template, the auto-import
+// compiles to two branches no test can reach, and coverage counts them.
+import { wordCount } from '~/utils/recommendation'
 
 const props = defineProps<{ recommendations: Recommendation[] }>()
 
@@ -25,10 +28,6 @@ function rows() {
   ]
 }
 
-function wordsIn(recommendation: Recommendation) {
-  return recommendation.quote.join(' ').match(/\S+/g)?.length ?? 0
-}
-
 /**
  * Everything a swap moves, by `data-flip`. Of the names, only the two trading
  * places: a name in a row that stays already rides along with its row, and
@@ -48,14 +47,8 @@ function landmarks(trading: number[]) {
   )
 }
 
-/**
- * Selecting a name by dragging across it also ends in a click, which is not a
- * request to read. A pointer click has already collapsed any older selection,
- * so one still standing is this gesture's. The keyboard collapses nothing, and
- * its click (detail 0) has to work with text selected anywhere on the page.
- */
 async function read(event: MouseEvent, index: number) {
-  if (event.detail > 0 && window.getSelection()!.toString())
+  if (endedSelection(event))
     return
   const slot = order.value.indexOf(index)
   const replaced = order.value[0]!
@@ -75,9 +68,7 @@ async function read(event: MouseEvent, index: number) {
   if (root.value!.getBoundingClientRect().top < 0) {
     root.value!.scrollIntoView({
       block: 'start',
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth',
+      behavior: scrollBehavior(),
     })
   }
 }
@@ -178,7 +169,7 @@ function move(event: KeyboardEvent) {
               </span>
             </span>
             <span data-length class="text-subtle text-label whitespace-nowrap tabular-nums">
-              {{ $t('recommendations.words', { n: wordsIn(recommendations[index]!) }, wordsIn(recommendations[index]!)) }}
+              {{ $t('recommendations.words', { n: wordCount(recommendations[index]!) }, wordCount(recommendations[index]!)) }}
             </span>
           </button>
         </li>

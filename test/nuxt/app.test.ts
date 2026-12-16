@@ -2,7 +2,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '~/app.vue'
 import ErrorPage from '~/error.vue'
-import { en, es, loadSpanish } from './messages'
+import { byLocale, en, es, loadSpanish } from './messages'
 
 // The error page can render when the i18n plugin itself failed, so one test
 // switches the translator off and the others leave it working.
@@ -14,11 +14,82 @@ mockNuxtImport('useI18n', original => (...args: unknown[]) => {
   return original(...args)
 })
 
-describe('app', () => {
-  it('mounts the app shell', async () => {
-    const component = await mountSuspended(App, { route: '/' })
+// Spanish first, so the document is left on English for the rest of the file.
+async function headOnEachPage<T>(read: () => T): Promise<Record<'en' | 'es', T>> {
+  async function readAt(route: string) {
+    const component = await mountSuspended(App, { route })
+    await new Promise(resolve => setTimeout(resolve))
+    const value = read()
+    component.unmount()
+    return value
+  }
 
-    expect(component.html()).toBeTruthy()
+  const spanish = await readAt('/es')
+  return { en: await readAt('/'), es: spanish }
+}
+
+const pageUrl = { en: 'https://ppadron.page', es: 'https://ppadron.page/es' }
+
+function attribute(selector: string, name: string) {
+  return document.head.querySelector(selector)?.getAttribute(name)
+}
+
+describe('the app shell\'s head', () => {
+  beforeAll(loadSpanish)
+
+  it('sets html lang to the Locale', async () => {
+    expect(await headOnEachPage(() => document.documentElement.getAttribute('lang')))
+      .toEqual({ en: 'en', es: 'es' })
+  })
+
+  it('titles and describes each page from its Messages, og tags included', async () => {
+    expect(await headOnEachPage(() => ({
+      title: document.title,
+      description: attribute('meta[name="description"]', 'content'),
+      ogTitle: attribute('meta[property="og:title"]', 'content'),
+      ogDescription: attribute('meta[property="og:description"]', 'content'),
+    })))
+      .toEqual(byLocale(({ head: { title, description } }) => ({
+        title,
+        description,
+        ogTitle: title,
+        ogDescription: description,
+      })))
+  })
+
+  // The module only computes these; the shell has to hand them to the head, and the base URL is ours to configure.
+  it('names each page\'s own URL and every Locale\'s alternate', async () => {
+    const alternates = [
+      { hreflang: 'x-default', href: pageUrl.en },
+      { hreflang: 'en', href: pageUrl.en },
+      { hreflang: 'es', href: pageUrl.es },
+    ]
+
+    expect(await headOnEachPage(() => ({
+      canonical: attribute('link[rel="canonical"]', 'href'),
+      ogUrl: attribute('meta[property="og:url"]', 'content'),
+      ogLocale: attribute('meta[property="og:locale"]', 'content'),
+      alternates: [
+        ...document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
+      ].map(link => ({
+        hreflang: link.getAttribute('hreflang'),
+        href: link.getAttribute('href'),
+      })),
+    })))
+      .toEqual({
+        en: {
+          canonical: pageUrl.en,
+          ogUrl: pageUrl.en,
+          ogLocale: 'en',
+          alternates,
+        },
+        es: {
+          canonical: pageUrl.es,
+          ogUrl: pageUrl.es,
+          ogLocale: 'es',
+          alternates,
+        },
+      })
   })
 })
 
