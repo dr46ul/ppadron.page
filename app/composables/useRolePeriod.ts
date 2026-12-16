@@ -10,14 +10,11 @@ type Dates = Pick<Role, 'from' | 'to'>
 export function useRolePeriod() {
   const { d, t } = useI18n()
 
-  /**
-   * A stored month is its first instant in UTC, so it is printed in UTC: in
-   * the Visitor's zone, anywhere west of it, that instant is the month before.
-   */
+  /** In UTC, the zone `monthInstant` places a month in. */
   function write(date: MonthDate | null, key: 'year' | 'monthYear') {
     if (date === null)
       return t('period.now')
-    return d(new Date(date), { key, timeZone: 'UTC' })
+    return d(monthInstant(date), { key, timeZone: 'UTC' })
   }
 
   return {
