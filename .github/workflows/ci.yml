@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The comment check diffs against the base branch's merge-base.
+          fetch-depth: 0
 
       # Reads the pnpm version from the `packageManager` field in package.json.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -38,8 +40,20 @@ jobs:
 
       - run: pnpm lint
 
+      # Comments this pull request wrote or touched; older ones are trimmed when
+      # someone next touches them. See .agents/rules/comments.md.
+      - if: github.event_name == 'pull_request'
+        run: pnpm comments "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
+
       - run: pnpm typecheck
 
       # Runs all three projects. The e2e one builds the app, so it is the slow
       # step; it is also the only thing covering the server-rendered HTML.
       - run: pnpm test
+
+      # Install and test regenerate tracked files, .nuxtrc among them. A change
+      # here means a dependency bump left one stale, and every later local run
+      # rewrites it into whatever gets committed next.
+      - run: git diff --exit-code

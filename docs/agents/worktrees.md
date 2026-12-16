@@ -38,7 +38,8 @@ replaces the default. It is shared with the repo, so it applies to
 - `.claude/hooks/worktree-create.sh` creates `.worktrees/<name>` on a
   `worktree-<name>` branch from the remote default branch, mirroring Claude
   Code's default, then runs `pnpm install --frozen-lockfile` so lint,
-  typecheck and tests work immediately. Called from inside a worktree, it still
+  typecheck and tests work immediately. If the install fails, it removes the
+  worktree and fails too. Called from inside a worktree, it still
   resolves the main checkout, so worktrees never nest.
 - `.claude/hooks/worktree-remove.sh` removes the worktree and its
   `worktree-<name>` branch. It refuses any path outside `.worktrees/`.

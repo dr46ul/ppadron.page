@@ -52,6 +52,8 @@ export function contents() {
  * A Locale code reaches here as a plain string from the route, so it is looked
  * up rather than asserted into the union; one that has no Content prints the
  * first Locale's rather than nothing.
+ *
+ * @example contentFor('fr') // the 'en' Content
  */
 export function contentFor(code: string) {
   const all = contents()

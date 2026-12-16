@@ -1,17 +1,11 @@
 import { prefersReducedMotion } from './motion'
 
 /**
- * Plays a change to the DOM as motion: measures every landmark, makes the
- * change, measures again, then animates each landmark from where it was back to
- * where it now is (First, Last, Invert, Play).
+ * Animates each landmark from where it was before `change` to where it is after
+ * (FLIP). Keyed, so an element Vue replaced pairs with its replacement; only
+ * `transform`, so nothing below a landmark is laid out again while it moves.
  *
- * `landmarks` is called on both sides of the change and keyed, so an element
- * Vue replaced still pairs with the one it replaced. A key on only one side has
- * nowhere to come from and is left to the stylesheet.
- *
- * Scaled by height, so text that moves between two sizes grows or shrinks on
- * the way rather than jumping at the end. Only `transform`, so nothing below a
- * landmark is laid out again while it moves.
+ * @example await flip(() => new Map([['title', title.value!]]), () => nextTick())
  */
 export async function flip(
   landmarks: () => Map<string, Element>,
