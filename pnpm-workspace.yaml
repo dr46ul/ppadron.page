@@ -24,6 +24,10 @@ overrides:
   # oxfmt pins tinypool 2.1.0 exactly (GHSA-85c8-ppgw-ccpr), and
   # eslint-plugin-format has no release that moves past that oxfmt.
   oxfmt>tinypool: ^2.1.2
+  # Every tar 7 is vulnerable (GHSA advisories fixed only in 8.0.0), and
+  # @mapbox/node-pre-gyp caps it at ^7. It arrives only through Nitro's file
+  # tracer, which never unpacks a tarball, so the e2e build proves the bump.
+  tar@<8.0.0: ^8.0.0
 
 allowBuilds:
   '@parcel/watcher': false
