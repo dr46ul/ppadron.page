@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from './motion'
+
 /**
  * Plays a change to the DOM as motion: measures every landmark, makes the
  * change, measures again, then animates each landmark from where it was back to
@@ -15,7 +17,7 @@ export async function flip(
   landmarks: () => Map<string, Element>,
   change: () => Promise<void>,
 ): Promise<void> {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (prefersReducedMotion())
     return change()
 
   const before = new Map(

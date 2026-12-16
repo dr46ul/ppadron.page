@@ -75,9 +75,7 @@ async function read(event: MouseEvent, index: number) {
   if (root.value!.getBoundingClientRect().top < 0) {
     root.value!.scrollIntoView({
       block: 'start',
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth',
+      behavior: scrollBehavior(),
     })
   }
 }
