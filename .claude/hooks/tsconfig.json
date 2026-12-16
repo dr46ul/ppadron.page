@@ -1,0 +1,13 @@
+// Vitest's transform takes the nearest tsconfig.json above a file. Without this
+// one, a test importing these hooks from a worktree under .worktrees/ climbs
+// past the worktree's root config into the main checkout's, whose .nuxt may
+// not exist, and the test fails to load.
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["*.ts"]
+}
