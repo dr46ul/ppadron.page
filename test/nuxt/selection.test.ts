@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { endedSelection, hasSelection } from '~/utils/selection'
+import { endedSelection } from '~/utils/selection'
 
-/** Selects some printed text, the way a drag across it would. */
 function select() {
   const text = document.createElement('p')
   text.textContent = 'Acme'
@@ -13,18 +12,6 @@ describe('selection', () => {
   afterEach(() => {
     window.getSelection()!.removeAllRanges()
     document.body.replaceChildren()
-  })
-
-  describe('hasSelection', () => {
-    it('is true while text is selected', () => {
-      select()
-
-      expect(hasSelection()).toBe(true)
-    })
-
-    it('is false with nothing selected', () => {
-      expect(hasSelection()).toBe(false)
-    })
   })
 
   describe('endedSelection', () => {

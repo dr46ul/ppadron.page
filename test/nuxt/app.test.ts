@@ -14,11 +14,7 @@ mockNuxtImport('useI18n', original => (...args: unknown[]) => {
   return original(...args)
 })
 
-/**
- * The head the app shell hands to the document, read with the whole app at
- * each Locale's page in turn. Spanish goes first, so the document is left on
- * English for the rest of the file.
- */
+// Spanish first, so the document is left on English for the rest of the file.
 async function headOnEachPage<T>(read: () => T): Promise<Record<'en' | 'es', T>> {
   async function readAt(route: string) {
     const component = await mountSuspended(App, { route })
@@ -46,55 +42,54 @@ describe('the app shell\'s head', () => {
       .toEqual({ en: 'en', es: 'es' })
   })
 
-  it('renders the document title from the Message', async () => {
-    expect(await headOnEachPage(() => document.title))
-      .toEqual(byLocale(locale => locale.head.title))
-  })
-
-  it('sets the description meta tag from the Message', async () => {
-    expect(await headOnEachPage(() => attribute('meta[name="description"]', 'content')))
-      .toEqual(byLocale(locale => locale.head.description))
-  })
-
-  it('names the canonical link after the page\'s URL on the site\'s base URL', async () => {
-    expect(await headOnEachPage(() => attribute('link[rel="canonical"]', 'href')))
-      .toEqual(pageUrl)
-  })
-
-  it('names the Locale in og:locale', async () => {
-    expect(await headOnEachPage(() => attribute('meta[property="og:locale"]', 'content')))
-      .toEqual({ en: 'en', es: 'es' })
-  })
-
-  it('repeats the title and description in the og tags', async () => {
+  it('titles and describes each page from its Messages, og tags included', async () => {
     expect(await headOnEachPage(() => ({
-      title: attribute('meta[property="og:title"]', 'content'),
-      description: attribute('meta[property="og:description"]', 'content'),
+      title: document.title,
+      description: attribute('meta[name="description"]', 'content'),
+      ogTitle: attribute('meta[property="og:title"]', 'content'),
+      ogDescription: attribute('meta[property="og:description"]', 'content'),
     })))
-      .toEqual(byLocale(locale => ({ title: locale.head.title, description: locale.head.description })))
+      .toEqual(byLocale(({ head: { title, description } }) => ({
+        title,
+        description,
+        ogTitle: title,
+        ogDescription: description,
+      })))
   })
 
-  it('names the page\'s own URL in og:url', async () => {
-    expect(await headOnEachPage(() => attribute('meta[property="og:url"]', 'content')))
-      .toEqual(pageUrl)
-  })
-
-  /** Each Locale's page names every Locale's URL, so each is indexed under its own. */
-  it('lists every Locale among the hreflang alternates, English as the default', async () => {
+  // The module only computes these; the shell has to hand them to the head, and the base URL is ours to configure.
+  it('names each page\'s own URL and every Locale\'s alternate', async () => {
     const alternates = [
       { hreflang: 'x-default', href: pageUrl.en },
       { hreflang: 'en', href: pageUrl.en },
       { hreflang: 'es', href: pageUrl.es },
     ]
 
-    expect(await headOnEachPage(() => [
-      ...document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
-    ]
-      .map(link => ({
+    expect(await headOnEachPage(() => ({
+      canonical: attribute('link[rel="canonical"]', 'href'),
+      ogUrl: attribute('meta[property="og:url"]', 'content'),
+      ogLocale: attribute('meta[property="og:locale"]', 'content'),
+      alternates: [
+        ...document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
+      ].map(link => ({
         hreflang: link.getAttribute('hreflang'),
         href: link.getAttribute('href'),
-      }))))
-      .toEqual({ en: alternates, es: alternates })
+      })),
+    })))
+      .toEqual({
+        en: {
+          canonical: pageUrl.en,
+          ogUrl: pageUrl.en,
+          ogLocale: 'en',
+          alternates,
+        },
+        es: {
+          canonical: pageUrl.es,
+          ogUrl: pageUrl.es,
+          ogLocale: 'es',
+          alternates,
+        },
+      })
   })
 })
 
