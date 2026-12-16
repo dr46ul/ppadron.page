@@ -10,14 +10,8 @@ const period = useRolePeriod()
 /** The list is for scanning, so it prints the head of a Role's stack, which is ordered with the names that matter first. */
 const glanceCount = 5
 
-/**
- * Selecting the name by dragging across it also ends in a click, which is not a
- * request to open. A pointer click has already collapsed any older selection,
- * so one still standing is this gesture's. The keyboard collapses nothing, and
- * its click (detail 0) has to work with text selected anywhere on the page.
- */
 function open(event: MouseEvent, slug: string) {
-  if (event.detail > 0 && window.getSelection()!.toString())
+  if (endedSelection(event))
     return
   emit('open', slug)
 }

@@ -48,14 +48,8 @@ function landmarks(trading: number[]) {
   )
 }
 
-/**
- * Selecting a name by dragging across it also ends in a click, which is not a
- * request to read. A pointer click has already collapsed any older selection,
- * so one still standing is this gesture's. The keyboard collapses nothing, and
- * its click (detail 0) has to work with text selected anywhere on the page.
- */
 async function read(event: MouseEvent, index: number) {
-  if (event.detail > 0 && window.getSelection()!.toString())
+  if (endedSelection(event))
     return
   const slot = order.value.indexOf(index)
   const replaced = order.value[0]!
