@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { Recommendation } from '~/data/recommendations'
+import { wordCount } from '~/utils/recommendation'
 
 const props = defineProps<{ recommendations: Recommendation[] }>()
 
