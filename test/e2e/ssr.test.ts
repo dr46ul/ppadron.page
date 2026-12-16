@@ -14,9 +14,11 @@ import es from '../../i18n/locales/es.json'
 import { themeScript } from '../../shared/theme'
 
 /**
- * This project asserts only what only the server render can prove: the
- * document shell, the response, and that the real `app/data` Content reaches
- * the HTML a Visitor is served before any JavaScript runs.
+ * This project asserts only what only the server render can prove: what the
+ * page carries before any JavaScript runs (the inline theme script, no theme
+ * named, the build's dates), and that the real `app/data` Content reaches the
+ * HTML a Visitor is served. The head the app shell sets is `test/nuxt`'s, the
+ * icons `test/unit`'s, and the framework's own defaults nobody's.
  *
  * It also owns the one thing only a built server can prove about
  * `/api/contact`: that the route is served at that path at all. Everything the
@@ -112,28 +114,14 @@ beforeAll(async () => {
 
 describe('home page', () => {
   let page: ReturnType<typeof parse>
-  let response: Awaited<ReturnType<typeof fetch>>
 
   beforeAll(async () => {
-    response = await fetch('/')
     page = parse(await $fetch<string>('/'))
   })
-
-  function meta(name: string) {
-    return page.querySelector(`meta[name="${name}"]`)?.getAttribute('content')
-  }
 
   function entry(cmd: string) {
     return entryIn(page, cmd)
   }
-
-  it('responds with HTML', () => {
-    expect(response.headers.get('content-type')).toContain('text/html')
-  })
-
-  it('responds with 200', () => {
-    expect(response.status).toBe(200)
-  })
 
   /**
    * No attribute is what lets the stylesheet's `prefers-color-scheme` query
@@ -149,16 +137,6 @@ describe('home page', () => {
     ]
 
     expect(inline.map(script => script.textContent)).toContain(themeScript)
-  })
-
-  it('sets the charset to utf-8', () => {
-    expect(
-      page.querySelector('meta[charset]')?.getAttribute('charset')?.toLowerCase(),
-    ).toBe('utf-8')
-  })
-
-  it('sets the viewport meta tag', () => {
-    expect(meta('viewport')).toBe('width=device-width, initial-scale=1')
   })
 
   /**
@@ -302,15 +280,5 @@ describe('the contact route', () => {
 
   it('refuses a body that is not an Enquiry', async () => {
     expect((await post({})).status).toBe(400)
-  })
-
-  it('refuses a message under the form\'s own minimum', async () => {
-    const response = await post({
-      name: 'Dana Whitfield',
-      email: 'dana@whitfield.example',
-      message: 'too short',
-    })
-
-    expect(response.status).toBe(400)
   })
 })
