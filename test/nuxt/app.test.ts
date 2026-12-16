@@ -33,6 +33,8 @@ async function headOnEachPage<T>(read: () => T): Promise<Record<'en' | 'es', T>>
   return { en: await readAt('/'), es: spanish }
 }
 
+const pageUrl = { en: 'https://ppadron.page', es: 'https://ppadron.page/es' }
+
 function attribute(selector: string, name: string) {
   return document.head.querySelector(selector)?.getAttribute(name)
 }
@@ -57,7 +59,7 @@ describe('the app shell\'s head', () => {
 
   it('names the canonical link after the page\'s URL on the site\'s base URL', async () => {
     expect(await headOnEachPage(() => attribute('link[rel="canonical"]', 'href')))
-      .toEqual({ en: 'https://ppadron.page', es: 'https://ppadron.page/es' })
+      .toEqual(pageUrl)
   })
 
   it('names the Locale in og:locale', async () => {
@@ -75,15 +77,15 @@ describe('the app shell\'s head', () => {
 
   it('names the page\'s own URL in og:url', async () => {
     expect(await headOnEachPage(() => attribute('meta[property="og:url"]', 'content')))
-      .toEqual({ en: 'https://ppadron.page', es: 'https://ppadron.page/es' })
+      .toEqual(pageUrl)
   })
 
   /** Each Locale's page names every Locale's URL, so each is indexed under its own. */
   it('lists every Locale among the hreflang alternates, English as the default', async () => {
     const alternates = [
-      { hreflang: 'x-default', href: 'https://ppadron.page' },
-      { hreflang: 'en', href: 'https://ppadron.page' },
-      { hreflang: 'es', href: 'https://ppadron.page/es' },
+      { hreflang: 'x-default', href: pageUrl.en },
+      { hreflang: 'en', href: pageUrl.en },
+      { hreflang: 'es', href: pageUrl.es },
     ]
 
     expect(await headOnEachPage(() => [
