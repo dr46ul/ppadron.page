@@ -43,3 +43,8 @@ jobs:
       # Runs all three projects. The e2e one builds the app, so it is the slow
       # step; it is also the only thing covering the server-rendered HTML.
       - run: pnpm test
+
+      # Install and test regenerate tracked files, .nuxtrc among them. A change
+      # here means a dependency bump left one stale, and every later local run
+      # rewrites it into whatever gets committed next.
+      - run: git diff --exit-code
