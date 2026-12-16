@@ -21,8 +21,9 @@ import { themeScript } from '../../shared/theme'
  * icons `test/unit`'s, and the framework's own defaults nobody's.
  *
  * It also owns the one thing only a built server can prove about
- * `/api/contact`: that the route is served at that path at all. Everything the
- * route decides is proved in `test/unit`.
+ * `/api/contact`: that the route is served at that path at all. The Enquiry's
+ * rules are `test/unit`'s, and the route's mapping of a refusal to a 400 is
+ * `test/nuxt/contact-route.test.ts`'s.
  *
  * And it owns the one thing only the build can prove about `/`: that it ships
  * as a file. A prerendered page and one rendered per request return the same
