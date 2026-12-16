@@ -14,9 +14,11 @@ import es from '../../i18n/locales/es.json'
 import { themeScript } from '../../shared/theme'
 
 /**
- * This project asserts only what only the server render can prove: the
- * document shell, the response, and that the real `app/data` Content reaches
- * the HTML a Visitor is served before any JavaScript runs.
+ * This project asserts only what only the server render can prove: what the
+ * page carries before any JavaScript runs (the inline theme script, no theme
+ * named, the build's dates), and that the real `app/data` Content reaches the
+ * HTML a Visitor is served. The head the app shell sets is `test/nuxt`'s, the
+ * icons `test/unit`'s, and the framework's own defaults nobody's.
  *
  * It also owns the one thing only a built server can prove about
  * `/api/contact`: that the route is served at that path at all. Everything the
@@ -66,23 +68,6 @@ function entryIn(page: ReturnType<typeof parse>, cmd: string) {
   )
 }
 
-/** Each Locale's page names every Locale's URL, so each is indexed under its own. */
-function alternates(page: ReturnType<typeof parse>) {
-  return [
-    ...page.querySelectorAll('link[rel="alternate"][hreflang]'),
-  ]
-    .map(link => ({
-      hreflang: link.getAttribute('hreflang'),
-      href: link.getAttribute('href'),
-    }))
-}
-
-const ALTERNATES = [
-  { hreflang: 'x-default', href: 'https://ppadron.page' },
-  { hreflang: 'en', href: 'https://ppadron.page' },
-  { hreflang: 'es', href: 'https://ppadron.page/es' },
-]
-
 /**
  * The build's instant, from the inline payload hydration resumes from.
  * Nuxt serialises it with devalue and its own reactive wrappers, which
@@ -129,35 +114,14 @@ beforeAll(async () => {
 
 describe('home page', () => {
   let page: ReturnType<typeof parse>
-  let response: Awaited<ReturnType<typeof fetch>>
 
   beforeAll(async () => {
-    response = await fetch('/')
     page = parse(await $fetch<string>('/'))
   })
 
-  function meta(name: string) {
-    return page.querySelector(`meta[name="${name}"]`)?.getAttribute('content')
-  }
-
-  function property(name: string) {
-    return page.querySelector(`meta[property="${name}"]`)?.getAttribute('content')
-  }
   function entry(cmd: string) {
     return entryIn(page, cmd)
   }
-
-  it('responds with HTML', () => {
-    expect(response.headers.get('content-type')).toContain('text/html')
-  })
-
-  it('responds with 200', () => {
-    expect(response.status).toBe(200)
-  })
-
-  it('sets html lang to en', () => {
-    expect(page.documentElement.getAttribute('lang')).toBe('en')
-  })
 
   /**
    * No attribute is what lets the stylesheet's `prefers-color-scheme` query
@@ -173,73 +137,6 @@ describe('home page', () => {
     ]
 
     expect(inline.map(script => script.textContent)).toContain(themeScript)
-  })
-
-  it('sets the description meta tag from the Message', () => {
-    expect(meta('description')).toBe(en.head.description)
-  })
-  it('names the canonical link after the site\'s base URL', () => {
-    expect(
-      page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
-    ).toBe('https://ppadron.page')
-  })
-  it('names the Locale in og:locale', () => {
-    expect(property('og:locale')).toBe('en')
-  })
-  it('repeats the title and description in the og tags', () => {
-    expect({
-      title: property('og:title'),
-      description: property('og:description'),
-    }).toEqual({
-      title: en.head.title,
-      description: en.head.description,
-    })
-  })
-  it('names the page\'s own URL in og:url', () => {
-    expect(property('og:url')).toBe('https://ppadron.page')
-  })
-  it('lists every Locale among the hreflang alternates, English as the default', () => {
-    expect(alternates(page)).toEqual(ALTERNATES)
-  })
-
-  it('sets the charset to utf-8', () => {
-    expect(
-      page.querySelector('meta[charset]')?.getAttribute('charset')?.toLowerCase(),
-    ).toBe('utf-8')
-  })
-
-  it('sets the viewport meta tag', () => {
-    expect(meta('viewport')).toBe('width=device-width, initial-scale=1')
-  })
-
-  it('renders the document title', () => {
-    expect(page.title).toBe(en.head.title)
-  })
-
-  function icons() {
-    return [
-      ...page.head.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]'),
-    ]
-      .map(link => ({
-        rel: link.getAttribute('rel'),
-        href: link.getAttribute('href'),
-      }))
-  }
-
-  it('links the favicon, its vector and the Apple touch icon in the head', () => {
-    expect(icons()).toEqual([
-      { rel: 'icon', href: '/favicon.ico' },
-      { rel: 'icon', href: '/favicon.svg' },
-      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
-    ])
-  })
-
-  it('serves every icon the head links', async () => {
-    const statuses = await Promise.all(
-      icons().map(async ({ href }) => [href, (await fetch(href ?? '')).status]),
-    )
-
-    expect(statuses).toEqual(icons().map(({ href }) => [href, 200]))
   })
 
   /**
@@ -326,32 +223,6 @@ describe('the Spanish page', () => {
     page = spanish
   })
 
-  function property(name: string) {
-    return page.querySelector(`meta[property="${name}"]`)?.getAttribute('content')
-  }
-
-  it('is in Spanish from the head down, at its own URL', () => {
-    expect({
-      lang: page.documentElement.getAttribute('lang'),
-      title: page.title,
-      description: page.querySelector('meta[name="description"]')?.getAttribute('content'),
-      canonical: page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
-      locale: property('og:locale'),
-      url: property('og:url'),
-    }).toEqual({
-      lang: 'es',
-      title: es.head.title,
-      description: es.head.description,
-      canonical: 'https://ppadron.page/es',
-      locale: 'es',
-      url: 'https://ppadron.page/es',
-    })
-  })
-
-  it('lists every Locale among the hreflang alternates, English as the default', () => {
-    expect(alternates(page)).toEqual(ALTERNATES)
-  })
-
   describe('server-rendered Content', () => {
     it('prints the Spanish availability in the login banner', () => {
       expect(page.querySelector('[data-banner]')?.textContent).toContain(
@@ -409,15 +280,5 @@ describe('the contact route', () => {
 
   it('refuses a body that is not an Enquiry', async () => {
     expect((await post({})).status).toBe(400)
-  })
-
-  it('refuses a message under the form\'s own minimum', async () => {
-    const response = await post({
-      name: 'Dana Whitfield',
-      email: 'dana@whitfield.example',
-      message: 'too short',
-    })
-
-    expect(response.status).toBe(400)
   })
 })
