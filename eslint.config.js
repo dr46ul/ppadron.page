@@ -112,6 +112,21 @@ export default antfu(
       ],
     },
   },
+  {
+    // An exported helper's docblock shows a call and its result: an example
+    // says what prose about inputs only paraphrases. A helper whose name says
+    // enough has no docblock, so nothing to check. See .agents/rules/comments.md.
+    files: ['app/utils/**/*.ts', 'server/utils/**/*.ts', 'shared/**/*.ts'],
+    rules: {
+      'jsdoc/require-example': [
+        'error',
+        {
+          contexts: ['ExportNamedDeclaration > FunctionDeclaration'],
+          exemptNoArguments: true,
+        },
+      ],
+    },
+  },
   ...vueI18n.configs['flat/base'],
   {
     files: ['app/**/*.{ts,vue}', 'i18n/locales/*.json'],
