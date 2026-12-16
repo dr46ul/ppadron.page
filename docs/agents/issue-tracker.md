@@ -18,9 +18,7 @@ Infer the repo from `git remote -v`; `gh` does this automatically when run insid
 
 ## Project board
 
-Issues land on the `PPADRON.PAGE` board (`dr46ul`, project 8) as Todo. When the implementation is ready for Pavel to review, run `pnpm board review <issue>` to move it to Review. Open the PR with Pavel as assignee and reviewer.
-
-The `gh` token needs the project scopes, and the refresh needs a real terminal (it fails under Claude Code's `!` prefix): `gh auth refresh -h github.com -s read:project,project`. Check `gh auth status` before touching the board.
+Issues land on the `PPADRON.PAGE` board (`dr46ul`, project 8) as Todo. When the implementation is ready for Pavel to review, run `pnpm board review <issue>` to move it to Review. Open the PR with Pavel as assignee; GitHub refuses him as reviewer of a PR opened under his own account.
 
 ## Pull requests as a triage surface
 

@@ -6,7 +6,7 @@
  * `review` is the hand-off: run it when the work is ready for Pavel to read.
  * Needs the project scopes on the gh token; see docs/agents/issue-tracker.md.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import process from 'node:process'
 
 const OWNER = 'dr46ul'
@@ -17,6 +17,22 @@ const [column, issue] = process.argv.slice(2)
 const status = COLUMNS[column]
 if (!status || !/^\d+$/.test(issue ?? '')) {
   console.error(`usage: pnpm board <${Object.keys(COLUMNS).join('|')}> <issue number>`)
+  process.exit(1)
+}
+
+// Without the project scope every gh call below fails, and gh's own hint is
+// easy to lose in the output of the script that ran it. A token from GH_TOKEN
+// lists no scopes, so it goes through and gh has the last word.
+const auth = spawnSync('gh', [
+  'auth',
+  'status',
+  '--hostname',
+  'github.com',
+], { encoding: 'utf8' })
+const scopes = `${auth.stdout}${auth.stderr}`.match(/Token scopes: (.*)/)?.[1]
+if (scopes && !scopes.includes('\'project\'')) {
+  console.error('The gh token lacks the project scope. In a real terminal, not Claude Code\'s ! prefix:')
+  console.error('  gh auth refresh -h github.com -s read:project,project')
   process.exit(1)
 }
 
