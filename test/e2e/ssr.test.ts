@@ -13,34 +13,9 @@ import en from '../../i18n/locales/en.json'
 import es from '../../i18n/locales/es.json'
 import { themeScript } from '../../shared/theme'
 
-/**
- * This project asserts only what only the server render can prove: what the
- * page carries before any JavaScript runs (the inline theme script, no theme
- * named, the build's dates), and that the real `app/data` Content reaches the
- * HTML a Visitor is served. The head the app shell sets is `test/nuxt`'s, the
- * icons `test/unit`'s, and the framework's own defaults nobody's.
- *
- * It also owns the one thing only a built server can prove about
- * `/api/contact`: that the route is served at that path at all. The Enquiry's
- * rules are `test/unit`'s, and the route's mapping of a refusal to a 400 is
- * `test/nuxt/contact-route.test.ts`'s.
- *
- * And it owns the one thing only the build can prove about `/`: that it ships
- * as a file. A prerendered page and one rendered per request return the same
- * HTML, so that is read off the build output rather than a response.
- *
- * Per-block wiring and per-field Content belong to `test/nuxt`, which mocks
- * the three data modules and so can never prove that join — the e2e project
- * cannot mock them, which is exactly what makes it the seam for this.
- * See docs/agents/testing.md.
- */
+// test/nuxt mocks the data modules and cannot build, so only here can the real
+// Content, the build output and the served route be proved.
 
-/**
- * A parser, not a browser: the fetched HTML is read as a document so an
- * assertion can be scoped to one region and compare decoded text rather than
- * escaped markup. Script and stylesheet loading stays off — nothing here
- * needs the page to run.
- */
 function parse(html: string) {
   const window = new Window({
     settings: {
@@ -55,12 +30,7 @@ function parse(html: string) {
   return window.document
 }
 
-/**
- * The transcript block one command printed, found by the command it echoes
- * rather than by its `data-entry` id — the ids are just TOUR's order, and
- * that order is TOUR's to change. Mirrors `output(cmd)` in
- * test/nuxt/session/terminal.test.ts.
- */
+// Found by the command it echoes: the `data-entry` ids follow TOUR's order, which can change.
 function entryIn(page: ReturnType<typeof parse>, cmd: string) {
   return [
     ...page.querySelectorAll('[data-entry]'),
@@ -69,11 +39,7 @@ function entryIn(page: ReturnType<typeof parse>, cmd: string) {
   )
 }
 
-/**
- * The build's instant, from the inline payload hydration resumes from.
- * Nuxt serialises it with devalue and its own reactive wrappers, which
- * carry nothing a test needs, so each is unwrapped as it is met.
- */
+// Nuxt serialises the payload with its own reactive wrappers, which devalue has to be told to unwrap.
 function builtAtOf(page: ReturnType<typeof parse>): number {
   const unwrap = (value: unknown) => value
   const payload = parsePayload(
@@ -88,7 +54,7 @@ function builtAtOf(page: ReturnType<typeof parse>): number {
   return payload.state['$sbuilt-at']
 }
 
-/** The banner's date as the build prints it: no Visitor, so UTC. */
+// The build has no Visitor, so it prints in UTC.
 function lastLoginIn(language: string, builtAt: number) {
   return new Intl.DateTimeFormat(language, {
     weekday: 'short',
@@ -104,9 +70,7 @@ function lastLoginIn(language: string, builtAt: number) {
 
 await setup()
 
-// The server's context is set around each test and cleared after it, so a
-// `beforeAll` inside a later `describe` finds none. Fetched here, before the
-// first test, it still has one.
+// The server context is cleared after each test, so a later `describe`'s `beforeAll` would find none.
 let spanish: ReturnType<typeof parse>
 
 beforeAll(async () => {
@@ -124,10 +88,7 @@ describe('home page', () => {
     return entryIn(page, cmd)
   }
 
-  /**
-   * No attribute is what lets the stylesheet's `prefers-color-scheme` query
-   * choose, with no JavaScript, for a Visitor who never picked a theme.
-   */
+  // With no attribute, `prefers-color-scheme` chooses for a Visitor who never picked a theme.
   it('leaves the theme to the stylesheet rather than naming one', () => {
     expect(page.documentElement.hasAttribute('data-theme')).toBe(false)
   })
@@ -140,16 +101,7 @@ describe('home page', () => {
     expect(inline.map(script => script.textContent)).toContain(themeScript)
   })
 
-  /**
-   * One assertion per seam — the banner, then each of the three data modules
-   * in the transcript block that consumes it. Every expected value is read
-   * from the module rather than spelled out, so Content can change without
-   * touching this file.
-   *
-   * Each one is scoped to its region. A whole-page assertion here cannot
-   * fail: `profile.name` is in the document title and the description, and
-   * `'Rogue Fitness'` is a field of both `roles` and `recommendations`.
-   */
+  // Scoped to a region: page-wide, these values also appear in the head and in other blocks.
   describe('server-rendered Content', () => {
     it('prints the availability from the Profile in the login banner', () => {
       expect(page.querySelector('[data-banner]')?.textContent).toContain(
@@ -169,12 +121,7 @@ describe('home page', () => {
       )
     })
 
-    /**
-     * The quote, because it is what a Recommendation is — its last paragraph,
-     * so a render that dropped all but the first fails should the lead ever
-     * have several. Then every other name, because the rest are listed rather
-     * than quoted, and a list missing one would otherwise go unnoticed.
-     */
+    // The quote's last paragraph, so a render that keeps only the first still fails.
     it('prints the first Recommendation in full and lists the rest in the recommendations block', () => {
       const [lead, ...rest] = recommendations
       const text = entry('cat ~/recommendations')?.textContent ?? ''
@@ -187,11 +134,7 @@ describe('home page', () => {
     })
   })
 
-  /**
-   * The build has no Visitor, so the page ships in English and UTC and the
-   * browser re-dates it once mounted. The expected context is spelled out
-   * rather than imported, so a change to the fallback fails here.
-   */
+  // English and UTC are spelled out rather than imported, so a change to the fallback fails here.
   describe('prerendered dates', () => {
     let builtAt: number
 
@@ -264,12 +207,7 @@ describe('the build', () => {
   })
 })
 
-/**
- * The rejection path only, and deliberately: a valid Enquiry posted here would
- * be delivered for real the moment a credential exists in `.env`. A body
- * that is not an Enquiry is refused before delivery is ever reached, so no mail
- * can leave and CI needs no credential.
- */
+// The rejection path only: a valid Enquiry would send real mail once `.env` holds a credential.
 describe('the contact route', () => {
   async function post(body: unknown) {
     return fetch('/api/contact', {
