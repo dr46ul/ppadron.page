@@ -1,5 +1,4 @@
-import type { EnquiryFailures } from '#shared/enquiry'
-import type { EnquiryDraft, EnquiryState } from '~/composables/useEnquiry'
+import type { EnquiryDraft, EnquiryFailures, EnquiryState } from '#shared/enquiry'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import Contact from '~/components/session/output/Contact.vue'

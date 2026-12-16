@@ -1,3 +1,4 @@
+import type { EnquiryDraft } from '#shared/enquiry'
 import { describe, expect, it } from 'vitest'
 import { arrived, emails, useContactRoute } from '../contact-route'
 

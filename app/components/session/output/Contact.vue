@@ -8,8 +8,7 @@
  * Rendered as command output, so it is a mail client's header block rather
  * than a card: labelled fields on one axis, the body beneath them.
  */
-import type { EnquiryFailures, EnquiryField, EnquiryRule } from '#shared/enquiry'
-import type { EnquiryDraft, EnquiryState } from '~/composables/useEnquiry'
+import type { EnquiryDraft, EnquiryFailures, EnquiryField, EnquiryRule, EnquiryState } from '#shared/enquiry'
 import { FIELDS, LIMITS, MESSAGE_MIN } from '#shared/enquiry'
 
 const props = defineProps<{
