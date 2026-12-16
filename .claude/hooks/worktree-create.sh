@@ -38,8 +38,15 @@ if [[ ! -d "$path" ]]; then
 
   # A worktree is a fresh checkout. `postinstall` runs `nuxt prepare`, which
   # generates the .nuxt types the typecheck and the nuxt test project need.
-  if ! (cd "$path" && pnpm install --frozen-lockfile --prefer-offline >&2); then
-    echo "worktree-create: pnpm install failed; run it in $path before lint, typecheck or test" >&2
+  # Corepack ships the pinned pnpm with Node but puts `pnpm` on PATH only after
+  # `corepack enable`.
+  if command -v pnpm >/dev/null; then pnpm=(pnpm); else pnpm=(corepack pnpm); fi
+  if ! (cd "$path" && "${pnpm[@]}" install --frozen-lockfile --prefer-offline >&2); then
+    # A worktree that cannot lint, typecheck or test only fails later and
+    # further from the cause. It holds no work yet, so it goes.
+    git -C "$root" worktree remove --force "$path" >&2
+    echo "worktree-create: pnpm install failed, so the worktree was removed" >&2
+    exit 1
   fi
 fi
 
