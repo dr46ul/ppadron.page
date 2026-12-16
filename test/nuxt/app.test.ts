@@ -2,7 +2,7 @@ import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '~/app.vue'
 import ErrorPage from '~/error.vue'
-import { en, es, loadSpanish } from './messages'
+import { byLocale, en, es, loadSpanish } from './messages'
 
 // The error page can render when the i18n plugin itself failed, so one test
 // switches the translator off and the others leave it working.
@@ -14,11 +14,86 @@ mockNuxtImport('useI18n', original => (...args: unknown[]) => {
   return original(...args)
 })
 
-describe('app', () => {
-  it('mounts the app shell', async () => {
-    const component = await mountSuspended(App, { route: '/' })
+/**
+ * The head the app shell hands to the document, read with the whole app at
+ * each Locale's page in turn. The head is written to the document on a
+ * zero-delay timer after each change, so each read waits one out. The Spanish
+ * page is read first, so the file is left on the English one.
+ */
+async function headOnEachPage<T>(read: () => T): Promise<Record<'en' | 'es', T>> {
+  async function readAt(route: string) {
+    const component = await mountSuspended(App, { route })
+    await new Promise(resolve => setTimeout(resolve))
+    const value = read()
+    component.unmount()
+    return value
+  }
 
-    expect(component.html()).toBeTruthy()
+  const es = await readAt('/es')
+  return { en: await readAt('/'), es }
+}
+
+function attribute(selector: string, name: string) {
+  return document.head.querySelector(selector)?.getAttribute(name)
+}
+
+describe('the app shell\'s head', () => {
+  beforeAll(loadSpanish)
+
+  it('sets html lang to the Locale', async () => {
+    expect(await headOnEachPage(() => document.documentElement.getAttribute('lang')))
+      .toEqual({ en: 'en', es: 'es' })
+  })
+
+  it('renders the document title from the Message', async () => {
+    expect(await headOnEachPage(() => document.title))
+      .toEqual(byLocale(locale => locale.head.title))
+  })
+
+  it('sets the description meta tag from the Message', async () => {
+    expect(await headOnEachPage(() => attribute('meta[name="description"]', 'content')))
+      .toEqual(byLocale(locale => locale.head.description))
+  })
+
+  it('names the canonical link after the page\'s URL on the site\'s base URL', async () => {
+    expect(await headOnEachPage(() => attribute('link[rel="canonical"]', 'href')))
+      .toEqual({ en: 'https://ppadron.page', es: 'https://ppadron.page/es' })
+  })
+
+  it('names the Locale in og:locale', async () => {
+    expect(await headOnEachPage(() => attribute('meta[property="og:locale"]', 'content')))
+      .toEqual({ en: 'en', es: 'es' })
+  })
+
+  it('repeats the title and description in the og tags', async () => {
+    expect(await headOnEachPage(() => ({
+      title: attribute('meta[property="og:title"]', 'content'),
+      description: attribute('meta[property="og:description"]', 'content'),
+    })))
+      .toEqual(byLocale(locale => ({ title: locale.head.title, description: locale.head.description })))
+  })
+
+  it('names the page\'s own URL in og:url', async () => {
+    expect(await headOnEachPage(() => attribute('meta[property="og:url"]', 'content')))
+      .toEqual({ en: 'https://ppadron.page', es: 'https://ppadron.page/es' })
+  })
+
+  /** Each Locale's page names every Locale's URL, so each is indexed under its own. */
+  it('lists every Locale among the hreflang alternates, English as the default', async () => {
+    const alternates = [
+      { hreflang: 'x-default', href: 'https://ppadron.page' },
+      { hreflang: 'en', href: 'https://ppadron.page' },
+      { hreflang: 'es', href: 'https://ppadron.page/es' },
+    ]
+
+    expect(await headOnEachPage(() => [
+      ...document.head.querySelectorAll('link[rel="alternate"][hreflang]'),
+    ]
+      .map(link => ({
+        hreflang: link.getAttribute('hreflang'),
+        href: link.getAttribute('href'),
+      }))))
+      .toEqual({ en: alternates, es: alternates })
   })
 })
 

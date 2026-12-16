@@ -66,23 +66,6 @@ function entryIn(page: ReturnType<typeof parse>, cmd: string) {
   )
 }
 
-/** Each Locale's page names every Locale's URL, so each is indexed under its own. */
-function alternates(page: ReturnType<typeof parse>) {
-  return [
-    ...page.querySelectorAll('link[rel="alternate"][hreflang]'),
-  ]
-    .map(link => ({
-      hreflang: link.getAttribute('hreflang'),
-      href: link.getAttribute('href'),
-    }))
-}
-
-const ALTERNATES = [
-  { hreflang: 'x-default', href: 'https://ppadron.page' },
-  { hreflang: 'en', href: 'https://ppadron.page' },
-  { hreflang: 'es', href: 'https://ppadron.page/es' },
-]
-
 /**
  * The build's instant, from the inline payload hydration resumes from.
  * Nuxt serialises it with devalue and its own reactive wrappers, which
@@ -140,9 +123,6 @@ describe('home page', () => {
     return page.querySelector(`meta[name="${name}"]`)?.getAttribute('content')
   }
 
-  function property(name: string) {
-    return page.querySelector(`meta[property="${name}"]`)?.getAttribute('content')
-  }
   function entry(cmd: string) {
     return entryIn(page, cmd)
   }
@@ -153,10 +133,6 @@ describe('home page', () => {
 
   it('responds with 200', () => {
     expect(response.status).toBe(200)
-  })
-
-  it('sets html lang to en', () => {
-    expect(page.documentElement.getAttribute('lang')).toBe('en')
   })
 
   /**
@@ -175,33 +151,6 @@ describe('home page', () => {
     expect(inline.map(script => script.textContent)).toContain(themeScript)
   })
 
-  it('sets the description meta tag from the Message', () => {
-    expect(meta('description')).toBe(en.head.description)
-  })
-  it('names the canonical link after the site\'s base URL', () => {
-    expect(
-      page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
-    ).toBe('https://ppadron.page')
-  })
-  it('names the Locale in og:locale', () => {
-    expect(property('og:locale')).toBe('en')
-  })
-  it('repeats the title and description in the og tags', () => {
-    expect({
-      title: property('og:title'),
-      description: property('og:description'),
-    }).toEqual({
-      title: en.head.title,
-      description: en.head.description,
-    })
-  })
-  it('names the page\'s own URL in og:url', () => {
-    expect(property('og:url')).toBe('https://ppadron.page')
-  })
-  it('lists every Locale among the hreflang alternates, English as the default', () => {
-    expect(alternates(page)).toEqual(ALTERNATES)
-  })
-
   it('sets the charset to utf-8', () => {
     expect(
       page.querySelector('meta[charset]')?.getAttribute('charset')?.toLowerCase(),
@@ -210,10 +159,6 @@ describe('home page', () => {
 
   it('sets the viewport meta tag', () => {
     expect(meta('viewport')).toBe('width=device-width, initial-scale=1')
-  })
-
-  it('renders the document title', () => {
-    expect(page.title).toBe(en.head.title)
   })
 
   function icons() {
@@ -324,32 +269,6 @@ describe('the Spanish page', () => {
 
   beforeAll(() => {
     page = spanish
-  })
-
-  function property(name: string) {
-    return page.querySelector(`meta[property="${name}"]`)?.getAttribute('content')
-  }
-
-  it('is in Spanish from the head down, at its own URL', () => {
-    expect({
-      lang: page.documentElement.getAttribute('lang'),
-      title: page.title,
-      description: page.querySelector('meta[name="description"]')?.getAttribute('content'),
-      canonical: page.querySelector('link[rel="canonical"]')?.getAttribute('href'),
-      locale: property('og:locale'),
-      url: property('og:url'),
-    }).toEqual({
-      lang: 'es',
-      title: es.head.title,
-      description: es.head.description,
-      canonical: 'https://ppadron.page/es',
-      locale: 'es',
-      url: 'https://ppadron.page/es',
-    })
-  })
-
-  it('lists every Locale among the hreflang alternates, English as the default', () => {
-    expect(alternates(page)).toEqual(ALTERNATES)
   })
 
   describe('server-rendered Content', () => {
