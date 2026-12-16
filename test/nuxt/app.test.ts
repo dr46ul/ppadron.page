@@ -16,9 +16,8 @@ mockNuxtImport('useI18n', original => (...args: unknown[]) => {
 
 /**
  * The head the app shell hands to the document, read with the whole app at
- * each Locale's page in turn. The head is written to the document on a
- * zero-delay timer after each change, so each read waits one out. The Spanish
- * page is read first, so the file is left on the English one.
+ * each Locale's page in turn. Spanish goes first, so the document is left on
+ * English for the rest of the file.
  */
 async function headOnEachPage<T>(read: () => T): Promise<Record<'en' | 'es', T>> {
   async function readAt(route: string) {
