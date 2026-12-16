@@ -25,10 +25,6 @@ function rows() {
   ]
 }
 
-function wordsIn(recommendation: Recommendation) {
-  return recommendation.quote.join(' ').match(/\S+/g)?.length ?? 0
-}
-
 /**
  * Everything a swap moves, by `data-flip`. Of the names, only the two trading
  * places: a name in a row that stays already rides along with its row, and
@@ -170,7 +166,7 @@ function move(event: KeyboardEvent) {
               </span>
             </span>
             <span data-length class="text-subtle text-label whitespace-nowrap tabular-nums">
-              {{ $t('recommendations.words', { n: wordsIn(recommendations[index]!) }, wordsIn(recommendations[index]!)) }}
+              {{ $t('recommendations.words', { n: wordCount(recommendations[index]!) }, wordCount(recommendations[index]!)) }}
             </span>
           </button>
         </li>
