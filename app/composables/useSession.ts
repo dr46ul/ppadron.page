@@ -202,16 +202,6 @@ export function useSession(roleSlugs: string[]) {
     return codes.find(code => normalised === `${LANGUAGE_COMMAND} ${code}`)
   }
 
-  function reducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  }
-
-  function scrollBehavior(): ScrollBehavior {
-    return reducedMotion()
-      ? 'auto'
-      : 'smooth'
-  }
-
   /**
    * Follow the output to the foot of the document. The print cascade animates
    * opacity and transform only, so a block occupies its full height the moment
@@ -355,7 +345,7 @@ export function useSession(roleSlugs: string[]) {
         target.output = output
         nextTick(() => scrollToPrinted(id))
       },
-      reducedMotion()
+      prefersReducedMotion()
         ? 0
         : (command?.think ?? THINK_UNKNOWN),
     )

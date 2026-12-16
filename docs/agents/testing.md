@@ -101,6 +101,7 @@ One file per subject, mirroring `app/`:
 | ------------------------------------------ | ----------------------------------------- |
 | `app/components/session/output/<Name>.vue` | `test/nuxt/session/output/<name>.test.ts` |
 | `app/components/session/Terminal.vue`      | `test/nuxt/session/terminal.test.ts`      |
+| `app/app.vue`, the app shell and its head  | `test/nuxt/app.test.ts`                   |
 | `app/composables/useSession.ts`            | `test/nuxt/session/use-session.test.ts`   |
 | `app/composables/useEnquiry.ts`            | `test/nuxt/session/use-enquiry.test.ts`   |
 | `app/composables/useDateContext.ts`        | `test/nuxt/use-date-context.test.ts`      |
@@ -110,6 +111,7 @@ One file per subject, mirroring `app/`:
 | `server/utils/<name>.ts`                   | `test/unit/server/<name>.test.ts`         |
 | `shared/<name>.ts`                         | `test/unit/shared/<name>.test.ts`         |
 | `app/data/*.ts`, the real Content          | `test/unit/content.test.ts`               |
+| The icons `nuxt.config.ts` links           | `test/unit/icons.test.ts`                 |
 
 Output components are pure: they print what they are handed as props and
 report through emits, so their tests mount them with props and never touch the
@@ -145,8 +147,23 @@ its failure message lists the fields left. That is what holds the branch back.
 ### What belongs in the SSR test
 
 `test/e2e/ssr.test.ts` asserts **only what only the server render can prove**:
-the response, the document shell, and that the real `app/data/` Content reaches
-the HTML a Visitor is served before any JavaScript runs.
+what the page carries before any JavaScript runs (the inline theme script and
+no `data-theme`, so the stylesheet chooses), and that the real `app/data/`
+Content reaches the HTML a Visitor is served.
+
+What it does not assert, and where that lives instead:
+
+- **The head the app shell sets** — `lang`, title, description, canonical,
+  `og:*` and the hreflang alternates — is `test/nuxt/app.test.ts`'s. Every one
+  of them, canonical and hreflang included, is readable from `document.head`
+  under happy-dom, so a broken tag fails in watch mode without a build.
+- **The icons** are `test/unit/icons.test.ts`'s: it reads the links out of
+  `nuxt.config.ts` and checks each against `public/`.
+- **The framework's own defaults** — a 200, `text/html`, the charset, the
+  viewport — are nobody's. They are not this site's code.
+- **The Enquiry's rules** are `test/unit/shared/enquiry.test.ts`'s, and the
+  route's mapping of a refusal to a 400 is `test/nuxt/contact-route.test.ts`'s.
+  The e2e file keeps one refusal, to prove the path is served.
 
 That last one is the whole reason the project earns a second seam. `Terminal`'s
 tests mock the three data modules, and `app/data/` is outside the coverage
@@ -225,6 +242,12 @@ an auto-import or a composable, it belongs in `test/nuxt` instead.
 per-command think delay (`useSession.ts`). Tests fake the clock and run it out
 with `vi.runAllTimersAsync()` — see `test/nuxt/session/use-session.test.ts`. A real-time
 `setTimeout` wait is slow and fails on a loaded CI runner.
+
+**The head reaches the document a timer later.** Nuxt's head manager writes
+`document.head` on a zero-delay `setTimeout` after each change, so a test that
+reads it after `mountSuspended` waits one out first, and unmounts after, so
+the next mount's tags are not mixed with its own. `headOnEachPage` in
+`test/nuxt/app.test.ts` does both, at `/es` and then `/`.
 
 **The `nuxt` environment shares global state between tests in a file.** A Nuxt
 app is initialised once before the tests run, so anything mutated globally must

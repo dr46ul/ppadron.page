@@ -1,3 +1,4 @@
+import type { EnquiryDraft } from '#shared/enquiry'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useContactRoute } from '../contact-route'
 import { loadSpanish } from '../messages'

@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from './motion'
+
 /**
  * Animates each landmark from where it was before `change` to where it is after
  * (FLIP). Keyed, so an element Vue replaced pairs with its replacement; only
@@ -9,7 +11,7 @@ export async function flip(
   landmarks: () => Map<string, Element>,
   change: () => Promise<void>,
 ): Promise<void> {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if (prefersReducedMotion())
     return change()
 
   const before = new Map(

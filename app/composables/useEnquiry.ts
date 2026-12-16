@@ -1,10 +1,5 @@
-import type { EnquiryFailures, EnquiryField } from '#shared/enquiry'
+import type { EnquiryDraft, EnquiryFailures, EnquiryState } from '#shared/enquiry'
 import { parseEnquiry } from '#shared/enquiry'
-
-export type EnquiryDraft = Record<EnquiryField, string>
-
-/** How far a submitted Enquiry has got. */
-export type EnquiryState = 'idle' | 'sending' | 'sent' | 'failed'
 
 /**
  * The Enquiry draft, how far it has got, and the one way to send it. Handed
