@@ -5,9 +5,9 @@ import { hosted } from '../hosted'
 import { loadSpanish } from '../messages'
 
 /**
- * `useSession()` holds no component state, so every test here calls it in an
- * empty host rather than reaching it through `Terminal`'s DOM. `Terminal`'s own
- * tests cover the wiring.
+ * Every test here calls `useSession()` in an empty host, which the theme's
+ * mount hook needs, rather than reaching it through `Terminal`'s DOM.
+ * `Terminal`'s own tests cover the wiring.
  */
 
 useContactRoute()

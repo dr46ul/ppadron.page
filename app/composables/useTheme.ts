@@ -12,7 +12,7 @@ export function useTheme() {
   // Not before mount: the prerendered HTML cannot know the choice, and
   // hydration has to match it.
   onMounted(() => {
-    choice.value = applied() ?? 'system'
+    choice.value = chosenOnPage() ?? 'system'
   })
 
   function set(next: ThemeChoice) {
@@ -31,7 +31,7 @@ export function useTheme() {
   // Asked of the page each time: a remembered scheme goes stale when the
   // system changes under an open page.
   function toggle() {
-    const showing = applied() ?? systemScheme()
+    const showing = chosenOnPage() ?? systemScheme()
 
     set(showing === 'dark'
       ? 'light'
@@ -49,8 +49,7 @@ function html() {
   return document.documentElement
 }
 
-/** The theme the page was told to print in, or nothing when it follows the system. */
-function applied(): Scheme | undefined {
+function chosenOnPage(): Scheme | undefined {
   return SCHEMES.find(scheme => THEMES[scheme] === html().dataset.theme)
 }
 

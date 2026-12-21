@@ -156,18 +156,6 @@ describe('useTheme', () => {
     })
 
     it.each([
-      { system: 'dark', painted: 'teletype' },
-      { system: 'light', painted: 'terminal' },
-    ] as const)('switches away from the $system the system shows', ({ system, painted }) => {
-      systemPrefers(system)
-      const theme = hosted(useTheme)
-
-      theme.toggle()
-
-      expect(html.dataset.theme).toBe(painted)
-    })
-
-    it.each([
       { before: 'dark', after: 'light', painted: 'terminal' },
       { before: 'light', after: 'dark', painted: 'teletype' },
     ] as const)('switches away from $after when the system changed from $before after mount', ({ before, after, painted }) => {
@@ -178,6 +166,17 @@ describe('useTheme', () => {
       theme.toggle()
 
       expect(html.dataset.theme).toBe(painted)
+    })
+
+    it('switches away from the system after going back to it', () => {
+      systemPrefers('light')
+      const theme = hosted(useTheme)
+      theme.set('dark')
+      theme.set('system')
+
+      theme.toggle()
+
+      expect(html.dataset.theme).toBe('terminal')
     })
 
     it('switches away from the system when the attribute is not one of the themes', () => {
