@@ -2,45 +2,14 @@ import type { Profile } from '~/data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
 import Whoami from '~/components/session/output/Whoami.vue'
+import { profileFixture } from '../../content'
 import { en } from '../../messages'
 import { roleOf } from '../../text-role'
-
-/**
- * A Profile the real `app/data/profile.ts` cannot supply. Every assertion
- * names a fixture value, so a Whoami that printed copy of its own instead of
- * the Profile it was handed could not go green.
- */
-function profile(overrides: Partial<Profile> = {}): Profile {
-  return {
-    name: 'Wilhelmina Ashgrove',
-    headline: 'Systems plumber',
-    tagline: 'Unblocks the pipes nobody else will crawl into.',
-    location: 'Reykjavík',
-    intro: 'Works with teams whose build takes longer than their standup.',
-    email: 'wilhelmina@example.test',
-    availability: { open: false, label: 'Booked until spring' },
-    links: {
-      github: 'https://example.test/gh-wilhelmina',
-      linkedin: 'https://example.test/li-wilhelmina',
-      repo: 'https://example.test/the-repo',
-    },
-    stack: ['fortran', 'cobol'],
-    background: ['Learned plumbing from a lighthouse keeper.'],
-    skills: ['soldering'],
-    education: {
-      degree: 'Licence in Hydraulics',
-      faculty: 'Faculty of Water',
-      institution: 'University of Reykjavík',
-      year: '1991',
-    },
-    ...overrides,
-  }
-}
 
 function mount(overrides: Partial<Profile> = {}, backgroundCommand = 'cat ~/about') {
   return mountSuspended(Whoami, {
     props: {
-      profile: profile(overrides),
+      profile: profileFixture(overrides),
       backgroundCommand,
     },
   })
@@ -93,6 +62,7 @@ describe('whoami output', () => {
 
   it('sets the tagline between the headline and the intro', async () => {
     const component = await mount({
+      name: 'Wilhelmina Ashgrove',
       headline: 'Systems plumber',
       location: 'Reykjavík',
       tagline: 'Unblocks the pipes nobody else will crawl into.',
@@ -183,7 +153,12 @@ describe('whoami output', () => {
 
   describe('text roles', () => {
     it('steps the byline and the aside back to chrome, and the intro to prose', async () => {
-      const component = await mount({ aside: 'Keeps bees, badly.' })
+      const component = await mount({
+        headline: 'Systems plumber',
+        location: 'Reykjavík',
+        intro: 'Works with teams whose build takes longer than their standup.',
+        aside: 'Keeps bees, badly.',
+      })
 
       expect({
         byline: roleOf(component, 'p', 'Systems plumber · Reykjavík'),
@@ -193,7 +168,10 @@ describe('whoami output', () => {
     })
 
     it('leaves the tagline and the name at full strength', async () => {
-      const component = await mount()
+      const component = await mount({
+        name: 'Wilhelmina Ashgrove',
+        tagline: 'Unblocks the pipes nobody else will crawl into.',
+      })
 
       // Full strength is the absence of a step, which is the emphasis device
       // the tagline depends on: it carries more weight than the intro below it.
