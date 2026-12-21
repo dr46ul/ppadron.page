@@ -12,8 +12,11 @@ type Resend = ReturnType<typeof vi.fn<typeof fetch>>
 
 export function useContactRoute() {
   const resend: Resend = vi.fn<typeof fetch>()
+  let local: typeof fetch
 
   beforeAll(async () => {
+    local = globalThis.fetch
+
     // The route's first line runs at import, so `defineEventHandler` must exist
     // before it loads.
     vi.stubGlobal('defineEventHandler', defineEventHandler)
@@ -32,7 +35,12 @@ export function useContactRoute() {
 
     resend.mockReset()
     resend.mockImplementation(async () => new Response('{}', { status: 200 }))
-    vi.stubGlobal('fetch', resend)
+    // The test runtime's `$fetch` reaches `registerEndpoint` through the global
+    // `fetch`, so only a request leaving the app goes to the stub.
+    vi.stubGlobal('fetch', (input: string | URL | Request, init?: RequestInit) =>
+      String(input).startsWith('/')
+        ? local(input, init)
+        : resend(input, init))
 
     // Empty in the test runtime, and `sendEnquiry` refuses an unconfigured
     // delivery.
