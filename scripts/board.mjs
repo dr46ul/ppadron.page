@@ -10,6 +10,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import process from 'node:process'
 
 const OWNER = 'dr46ul'
+const REPO = 'ppadron.page'
 const PROJECT = '8'
 const COLUMNS = { review: 'Review' }
 
@@ -49,8 +50,23 @@ if (!option) {
   process.exit(1)
 }
 
-const { items } = gh('project', 'item-list', PROJECT, '--owner', OWNER, '--limit', '200', '--format', 'json')
-const item = items.find(({ content }) => content?.number === Number(issue))
+// Asked of the issue rather than the board: listing the board needs a limit, and
+// an issue past it reads as missing.
+const { data } = gh(
+  'api',
+  'graphql',
+  '-F',
+  `number=${issue}`,
+  '-f',
+  `query=query($number: Int!) {
+    repository(owner: "${OWNER}", name: "${REPO}") {
+      issue(number: $number) {
+        projectItems(first: 100) { nodes { id project { id } } }
+      }
+    }
+  }`,
+)
+const item = data.repository.issue.projectItems.nodes.find(node => node.project.id === project.id)
 if (!item) {
   console.error(`Issue #${issue} is not on the board.`)
   process.exit(1)
