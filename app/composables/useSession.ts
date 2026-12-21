@@ -1,162 +1,20 @@
 /**
- * The site is a terminal session. This composable is its shell: what commands
- * exist, what they print, and how the scrollback behaves. Components render
- * the output; none of them decide what a command means.
- *
- * See docs/adr/0004-the-site-is-a-terminal-session.md.
+ * The Session's state: its Transcript, prompt and history. What a typed line
+ * means is `app/utils/shell.ts`'s to say. See
+ * docs/adr/0004-the-site-is-a-terminal-session.md.
  */
-import type { ThemeChoice } from '#shared/theme'
-
-export type SessionOutput
-  = | 'whoami'
-    | 'experience'
-    | 'recommendations'
-    | 'contact'
-    | 'colophon'
-    | 'help'
-    | 'background'
-    | 'role-detail'
-    | 'unknown'
-
-/** What a listed Command prints. Role detail and Unknown are not run by name. */
-export type CommandOutput = Exclude<SessionOutput, 'role-detail' | 'unknown'>
-
-export interface SessionCommand {
-  /** The canonical spelling, as it is echoed and as the palette lists it. */
-  cmd: string
-  output: CommandOutput
-  /**
-   * How long the machine appears to spend on it. A constant delay is the tell
-   * that there is no machine behind the prompt: `help` is a built-in and
-   * answers instantly, reading a file takes a beat, and opening a mail client
-   * takes longer than either.
-   */
-  think: number
-}
+import type { SessionOutput } from '~/utils/shell'
+import { complete, interpret, rolePath, tour } from '~/utils/shell'
 
 export interface SessionEntry {
   id: number
   cmd: string
   /** null while the machine is still thinking. */
   output: SessionOutput | null
-  /**
-   * The Role a `role-detail` entry asked for: its slug, or, where no Role has
-   * that slug, the name as typed so Role detail can say what it could not find.
-   * Empty on every other output.
-   */
   roleName: string
   /** Run by hand, so it prints a line at a time. Seeded entries do not. */
   animate: boolean
 }
-
-export const commands: SessionCommand[] = [
-  {
-    cmd: 'whoami',
-    output: 'whoami',
-    think: 260,
-  },
-  {
-    cmd: 'cat ~/about',
-    output: 'background',
-    think: 440,
-  },
-  {
-    cmd: 'ls ~/experience',
-    output: 'experience',
-    think: 380,
-  },
-  {
-    cmd: 'cat ~/recommendations',
-    output: 'recommendations',
-    think: 540,
-  },
-  {
-    cmd: 'mail pavel',
-    output: 'contact',
-    think: 660,
-  },
-  {
-    cmd: 'cat ~/colophon',
-    output: 'colophon',
-    think: 480,
-  },
-  {
-    cmd: 'help',
-    output: 'help',
-    think: 180,
-  },
-]
-
-/** Commands that act on the session itself rather than printing anything. */
-export interface MetaCommand {
-  cmd: 'reset' | 'clear' | 'theme' | 'lang'
-}
-
-export const metaCommands: MetaCommand[] = [
-  { cmd: 'reset' },
-  { cmd: 'clear' },
-  { cmd: 'theme' },
-  { cmd: 'lang' },
-]
-
-/**
- * `theme` on its own toggles; with a flag it sets that choice. Without the
- * flag, `theme dark` and `theme light` read the way a Visitor would say them.
- */
-const THEME_COMMANDS: Record<string, ThemeChoice | 'toggle'> = {
-  'theme': 'toggle',
-  'theme --light': 'light',
-  'theme --dark': 'dark',
-  'theme --system': 'system',
-  'theme dark': 'dark',
-  'theme light': 'light',
-}
-
-const LANGUAGE_COMMAND = 'lang'
-
-/** What a visitor is likely to type instead of the canonical spelling. */
-export const aliases: Record<string, string> = {
-  'about': 'cat ~/about',
-  'me': 'whoami',
-  'experience': 'ls ~/experience',
-  'work': 'ls ~/experience',
-  'ls': 'ls ~/experience',
-  'recommendations': 'cat ~/recommendations',
-  'rec': 'cat ~/recommendations',
-  'contact': 'mail pavel',
-  'mail': 'mail pavel',
-  'email': 'mail pavel',
-  'colophon': 'cat ~/colophon',
-  'source': 'cat ~/colophon',
-  '?': 'help',
-  'man': 'help',
-  'restart': 'reset',
-  'dark': 'theme dark',
-  'light': 'theme light',
-}
-
-/**
- * Takes the Role as an argument, so it stays out of `commands`: a row per Role
- * would grow the palette with Content.
- */
-const ROLE_DETAIL = {
-  path: 'cat ~/experience/',
-  output: 'role-detail',
-  think: 480,
-} satisfies Pick<SessionCommand, 'think'> & { path: string, output: SessionOutput }
-
-function rolePath(slug: string) {
-  return ROLE_DETAIL.path + slug
-}
-
-/** What the transcript holds when the page loads, in order. */
-const TOUR: SessionOutput[] = [
-  'whoami',
-  'experience',
-  'recommendations',
-  'contact',
-  'colophon',
-]
 
 /**
  * A terminal's scrollback is finite and so is this one. Without a cap the DOM
@@ -164,16 +22,13 @@ const TOUR: SessionOutput[] = [
  */
 const SCROLLBACK = 14
 
-/** A command that does not exist still has to be looked for. */
-const THINK_UNKNOWN = 300
-
 export function useSession(roleSlugs: string[]) {
   let nextId = 0
 
   function seed(): SessionEntry[] {
-    return TOUR.map(output => ({
+    return tour.map(({ cmd, output }) => ({
       id: nextId++,
-      cmd: commands.find(entry => entry.output === output)!.cmd,
+      cmd,
       output,
       roleName: '',
       animate: false,
@@ -191,15 +46,13 @@ export function useSession(roleSlugs: string[]) {
   const theme = useTheme()
   const i18n = useNuxtApp().$i18n
 
-  /**
-   * The Locale `lang` would switch to: the code it names, or, on its own, the
-   * next Locale round. Undefined for a code the Session has no Locale for.
-   */
-  function languageTarget(normalised: string) {
+  function read(line: string) {
+    return interpret(line, { roleSlugs, localeCodes: i18n.localeCodes.value })
+  }
+
+  function nextLocale() {
     const codes = i18n.localeCodes.value
-    if (normalised === LANGUAGE_COMMAND)
-      return codes[(codes.indexOf(i18n.locale.value) + 1) % codes.length]
-    return codes.find(code => normalised === `${LANGUAGE_COMMAND} ${code}`)
+    return codes[(codes.indexOf(i18n.locale.value) + 1) % codes.length]!
   }
 
   /**
@@ -258,11 +111,11 @@ export function useSession(roleSlugs: string[]) {
     if (!typed)
       return
 
-    const normalised = aliases[typed.toLowerCase()] ?? typed.toLowerCase()
+    const reading = read(typed)
 
     // A reset leaves no trace of itself, or ↑ would recall the word "reset"
     // into a prompt that is supposed to look untouched.
-    if (normalised === 'reset') {
+    if (reading.kind === 'reset') {
       reset()
       return
     }
@@ -271,38 +124,27 @@ export function useSession(roleSlugs: string[]) {
     historyIndex.value = -1
     input.value = ''
 
-    if (normalised === 'clear') {
+    if (reading.kind === 'clear') {
       clear()
       return
     }
 
-    const themeCommand = THEME_COMMANDS[normalised]
-    if (themeCommand === 'toggle') {
-      theme.toggle()
-      return
-    }
-    if (themeCommand) {
-      theme.set(themeCommand)
-      return
-    }
-
-    const language = languageTarget(normalised)
-    if (language) {
-      i18n.setLocale(language)
+    if (reading.kind === 'theme') {
+      if (reading.choice === 'toggle')
+        theme.toggle()
+      else
+        theme.set(reading.choice)
       return
     }
 
-    // A right Command with a wrong name gets Role detail's answer, not `unknown`:
-    // the Visitor needs a different name, not a different Command.
-    const isRolePath = normalised.startsWith(ROLE_DETAIL.path)
-    const command = isRolePath
-      ? ROLE_DETAIL
-      : commands.find(entry => entry.cmd === normalised)
-    const output: SessionOutput = command?.output ?? 'unknown'
-    const roleName = isRolePath
-      ? roleSlugs.find(slug => normalised === rolePath(slug))
-      ?? typed.slice(ROLE_DETAIL.path.length)
-      : ''
+    if (reading.kind === 'lang') {
+      i18n.setLocale(reading.locale === 'next'
+        ? nextLocale()
+        : reading.locale)
+      return
+    }
+
+    const { output, roleName, think } = reading
 
     // The Enquiry form is a singleton. A second copy would be a second form
     // bound to the same state, so typing into one would fill the other.
@@ -347,7 +189,7 @@ export function useSession(roleSlugs: string[]) {
       },
       prefersReducedMotion()
         ? 0
-        : (command?.think ?? THINK_UNKNOWN),
+        : think,
     )
   }
 
@@ -355,45 +197,13 @@ export function useSession(roleSlugs: string[]) {
     exec(rolePath(slug))
   }
 
-  /**
-   * Whether `exec` would run this as something other than `unknown`. A Role
-   * path counts only for a Role that exists: its Command is right, but its
-   * answer would be that there is no such Role.
-   */
-  function recognises(raw: string) {
-    const typed = raw.trim().toLowerCase()
-    const normalised = aliases[typed] ?? typed
-
-    return normalised === 'reset'
-      || normalised === 'clear'
-      || Object.hasOwn(THEME_COMMANDS, normalised)
-      || languageTarget(normalised) !== undefined
-      || commands.some(entry => entry.cmd === normalised)
-      || roleSlugs.some(slug => rolePath(slug) === normalised)
+  /** A Role path naming no Role is not recognised: its answer is that there is no such Role. */
+  function recognises(line: string) {
+    const reading = read(line)
+    return reading.kind !== 'print' || reading.found
   }
 
-  /**
-   * What Tab would turn the prompt into, over every spelling a visitor might
-   * be part-way through. Undefined when it would change nothing, so Tab can be
-   * handed back to the browser.
-   */
-  const completion = computed(() => {
-    const typed = input.value.trim().toLowerCase()
-    if (!typed)
-      return undefined
-
-    const pool = [
-      ...commands.map(entry => entry.cmd),
-      ...roleSlugs.map(rolePath),
-      ...metaCommands.map(entry => entry.cmd),
-      ...Object.keys(aliases),
-    ]
-
-    const hit = pool.find(entry => entry.startsWith(typed))
-    return hit === input.value
-      ? undefined
-      : hit
-  })
+  const completion = computed(() => complete(input.value, { roleSlugs }))
 
   function recall(offset: number) {
     const next = historyIndex.value + offset

@@ -239,7 +239,7 @@ same list, or `pnpm typecheck` never sees it.
 an auto-import or a composable, it belongs in `test/nuxt` instead.
 
 **Never sleep on the real clock.** The session prints output behind a
-per-command think delay (`useSession.ts`). Tests fake the clock and run it out
+per-command think delay (`app/utils/shell.ts`). Tests fake the clock and run it out
 with `vi.runAllTimersAsync()` — see `test/nuxt/session/use-session.test.ts`. A real-time
 `setTimeout` wait is slow and fails on a loaded CI runner.
 

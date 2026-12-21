@@ -7,7 +7,7 @@
  * does not know `help` exists. See docs/adr/0012-commands-open-in-a-palette.md.
  */
 import type { ThemeChoice } from '#shared/theme'
-import type { MetaCommand, SessionCommand } from '~/composables/useSession'
+import type { MetaCommand, SessionCommand } from '~/utils/shell'
 
 const props = defineProps<{
   commands: SessionCommand[]

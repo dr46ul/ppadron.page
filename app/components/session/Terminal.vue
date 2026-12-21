@@ -15,10 +15,10 @@
  * lives in the prompt at the foot, which is where a terminal's status line has
  * always been. See docs/adr/0004-the-site-is-a-terminal-session.md.
  */
-import type { SessionOutput } from '~/composables/useSession'
+import type { SessionOutput } from '~/utils/shell'
 import { useCommandLabel } from '~/composables/useCommandLabel'
-import { commands, metaCommands } from '~/composables/useSession'
 import { recommendations } from '~/data/recommendations'
+import { COMMANDS, commands, metaCommands } from '~/utils/shell'
 
 // Terminal is the only component that picks a Locale's Content; the Outputs
 // below receive it already in the right language.
@@ -43,11 +43,9 @@ const {
   enquiry,
 } = useSession(roles.value.map(role => role.slug))
 
-// Fails loudly if `help`, `whoami` or the background leaves the command list, rather than
-// printing a name that no longer runs.
-const helpCommand = commands.find(command => command.output === 'help')!.cmd
-const whoamiCommand = commands.find(command => command.output === 'whoami')!.cmd
-const backgroundCommand = commands.find(command => command.output === 'background')!.cmd
+const helpCommand = COMMANDS.help.cmd
+const whoamiCommand = COMMANDS.whoami.cmd
+const backgroundCommand = COMMANDS.background.cmd
 
 /** The terminal the banner says the Visitor logged in on: an identifier, so no Locale touches it. */
 const tty = 'ttys002'

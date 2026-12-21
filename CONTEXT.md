@@ -41,6 +41,11 @@ take an argument that selects which Content its Output prints
 and gets one mention in Help rather than a row per argument in the Command palette.
 _Avoid_: Link, route, nav item
 
+**Meta command**:
+A word that acts on the Session itself rather than printing an Output: `reset`,
+`clear`, `theme`, `lang`. Listed in the Command palette and Help beside the
+Commands.
+
 **Output**:
 What one Command prints into the Transcript: the whoami card, the Experience
 list, the Help text. Each Command has exactly one kind of Output, and no two

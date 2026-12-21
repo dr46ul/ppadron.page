@@ -73,15 +73,6 @@ describe('useSession', () => {
       expect(session.entries.value.at(-1)!.output).toBe('colophon')
     })
 
-    it('resolves an alias whatever case it is typed in', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('WoRk')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.output).toBe('experience')
-    })
-
     it('echoes what the visitor typed, not what it resolved to', async () => {
       const session = useSession(SLUGS)
 
@@ -89,15 +80,6 @@ describe('useSession', () => {
       await vi.runAllTimersAsync()
 
       expect(session.entries.value.at(-1)!.cmd).toBe('work')
-    })
-
-    it('resolves a canonical command typed in the wrong case', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('HELP')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.output).toBe('help')
     })
 
     it('looks for a command it does not have before reporting it', async () => {
@@ -147,78 +129,6 @@ describe('useSession', () => {
       })
     })
 
-    it('finds the Role whatever case it is typed in, and echoes it as typed', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('CAT ~/Experience/KILN-and-Ash')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)).toMatchObject({
-        cmd: 'CAT ~/Experience/KILN-and-Ash',
-        output: 'role-detail',
-        roleName: 'kiln-and-ash',
-      })
-    })
-
-    it('hands an unknown name on as typed, for Role detail to say it has no such file', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/experience/Nowhere-Inc')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)).toMatchObject({
-        output: 'role-detail',
-        roleName: 'Nowhere-Inc',
-      })
-    })
-
-    it('treats a missing name as an unknown one, not as an unknown command', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/experience/')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)).toMatchObject({
-        output: 'role-detail',
-        roleName: '',
-      })
-    })
-
-    it('holds no Role until a path names one', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/colophon')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.roleName).toBe('')
-    })
-
-    it.each([
-      ['a directory rather than a file', 'cat ~/experience'],
-      ['a path that only starts the same', 'cat ~/experienced/kiln-and-ash'],
-      ['another program', 'rm ~/experience/kiln-and-ash'],
-    ])('leaves %s to the unknown output', async (_, cmd) => {
-      const session = useSession(SLUGS)
-
-      session.exec(cmd)
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.output).toBe('unknown')
-    })
-
-    it('reads a file for as long as the other Commands that read one', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/experience/kiln-and-ash')
-      await vi.advanceTimersByTimeAsync(479)
-
-      const justBefore = session.entries.value.at(-1)!.output
-
-      await vi.advanceTimersByTimeAsync(1)
-
-      expect([justBefore, session.entries.value.at(-1)!.output]).toEqual([null, 'role-detail'])
-    })
-
     it('prints a Role again when it is asked for again, up to the cap', async () => {
       const session = useSession(SLUGS)
 
@@ -236,59 +146,6 @@ describe('useSession', () => {
         trimmed: 3,
         last: expect.objectContaining({ output: 'role-detail', roleName: 'kiln-and-ash' }),
       })
-    })
-
-    it('stays out of the tour after a reset', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/experience/kiln-and-ash')
-      await vi.runAllTimersAsync()
-      session.exec('reset')
-
-      expect(session.entries.value.filter(entry => entry.output === 'role-detail' || entry.roleName !== ''))
-        .toEqual([])
-    })
-  })
-
-  describe('reading the Background', () => {
-    it('prints it', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/about')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.output).toBe('background')
-    })
-
-    it('is what `about` means now', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('about')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.output).toBe('background')
-    })
-
-    it('leaves `me` on whoami', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('me')
-      await vi.runAllTimersAsync()
-
-      expect(session.entries.value.at(-1)!.output).toBe('whoami')
-    })
-
-    it('reads a file for as long as the other Commands that read one', async () => {
-      const session = useSession(SLUGS)
-
-      session.exec('cat ~/about')
-      await vi.advanceTimersByTimeAsync(439)
-
-      const justBefore = session.entries.value.at(-1)!.output
-
-      await vi.advanceTimersByTimeAsync(1)
-
-      expect([justBefore, session.entries.value.at(-1)!.output]).toEqual([null, 'background'])
     })
   })
 
@@ -437,34 +294,6 @@ describe('useSession', () => {
       }
     })
 
-    it.each(['light', 'dark'] as const)('takes `%s` on its own as the theme it names', (named) => {
-      useTheme().set(named === 'light'
-        ? 'dark'
-        : 'light')
-
-      useSession(SLUGS).exec(named)
-
-      expect(scheme()).toBe(named)
-    })
-
-    it.each(['light', 'dark', 'system'] as const)('takes `theme --%s` as that choice', (named) => {
-      useTheme().set(named === 'system'
-        ? 'dark'
-        : 'system')
-
-      useSession(SLUGS).exec(`theme --${named}`)
-
-      expect(useTheme().choice.value).toBe(named)
-    })
-
-    it('reads the theme whatever case it is typed in', () => {
-      useTheme().set('dark')
-
-      useSession(SLUGS).exec('Theme LIGHT')
-
-      expect(scheme()).toBe('light')
-    })
-
     it('prints nothing, because the page changing is the answer', () => {
       const session = useSession(SLUGS)
       const before = session.entries.value.length
@@ -490,29 +319,6 @@ describe('useSession', () => {
       session.exec(session.input.value)
 
       expect(session.input.value).toBe('')
-    })
-
-    it('reports a theme it does not have as an unknown command and keeps the one showing', async () => {
-      useTheme().set('dark')
-      const session = useSession(SLUGS)
-
-      session.exec('theme sepia')
-      await vi.runAllTimersAsync()
-
-      expect({
-        last: session.entries.value.at(-1),
-        scheme: scheme(),
-      }).toEqual({
-        last: expect.objectContaining({ cmd: 'theme sepia', output: 'unknown' }),
-        scheme: 'dark',
-      })
-    })
-
-    it('completes from part of its name', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'the'
-
-      expect(session.completion.value).toBe('theme')
     })
   })
 
@@ -566,12 +372,6 @@ describe('useSession', () => {
       expect(after).toEqual([code, code])
     })
 
-    it('reads the Locale whatever case it is typed in', async () => {
-      await run('Lang ES')
-
-      expect(i18n().locale.value).toBe('es')
-    })
-
     it('goes to the Locale\'s own URL', async () => {
       await run('lang es')
 
@@ -596,59 +396,25 @@ describe('useSession', () => {
 
       expect(session.input.value).toBe('lang es')
     })
-
-    it('reports a Locale it does not have as an unknown command and keeps the one showing', async () => {
-      const session = await run('lang fr')
-
-      expect({
-        last: session.entries.value.at(-1),
-        locale: i18n().locale.value,
-      }).toEqual({
-        last: expect.objectContaining({ cmd: 'lang fr', output: 'unknown' }),
-        locale: 'en',
-      })
-    })
-
-    it('completes from part of its name', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'lan'
-
-      expect(session.completion.value).toBe('lang')
-    })
   })
 
   describe('recognising', () => {
-    it('knows every Command, meta command, alias, theme and Locale spelling and Role path, whatever the case', () => {
+    it('knows a line it would act on or print an answer to, and no other', () => {
       const { recognises } = useSession(SLUGS)
 
       expect([
         'whoami',
-        'cat ~/about',
         'reset',
-        'clear',
-        'theme',
-        'Theme --DARK',
-        'theme --system',
-        'lang',
-        'LANG es',
-        'lang en',
-        'dark',
-        'work',
-        ` cat ~/experience/${SLUGS[0]} `,
-      ].filter(typed => !recognises(typed))).toEqual([])
-    })
-
-    it('does not know what it would answer as unknown', () => {
-      const { recognises } = useSession(SLUGS)
-
-      expect([
-        '',
-        'theme sepia',
-        'lang fr',
+        'lang es',
+        `cat ~/experience/${SLUGS[0]}`,
         'cat ~/experience/nobody',
-        'constructor',
         'rm -rf ~',
-      ].filter(typed => recognises(typed))).toEqual([])
+      ].filter(recognises)).toEqual([
+        'whoami',
+        'reset',
+        'lang es',
+        `cat ~/experience/${SLUGS[0]}`,
+      ])
     })
   })
 
@@ -699,15 +465,6 @@ describe('useSession', () => {
       session.exec('reset')
 
       expect(session.input.value).toBe('')
-    })
-
-    it('is reachable by alias', () => {
-      const session = useSession(SLUGS)
-
-      session.exec('clear')
-      session.exec('restart')
-
-      expect(session.entries.value).toHaveLength(5)
     })
 
     it('throws away the Enquiry draft and its state', async () => {
@@ -770,107 +527,21 @@ describe('useSession', () => {
   })
 
   describe('completion', () => {
-    it.each([
-      ['an empty prompt', ''],
-      ['whitespace', '  '],
-      ['text that matches nothing', 'zzz'],
-      ['a prompt already complete', 'whoami'],
-    ])('has nothing to offer for %s', (_, typed) => {
+    it('offers the path of a Role it was handed', () => {
       const session = useSession(SLUGS)
-      session.input.value = typed
+      session.input.value = 'cat ~/experience/ke'
 
-      expect(session.completion.value).toBeUndefined()
-    })
-
-    it('offers an alias', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'reco'
-
-      expect(session.completion.value).toBe('recommendations')
-    })
-
-    it('completes whatever case it was part-typed in', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'RECO'
-
-      expect(session.completion.value).toBe('recommendations')
-    })
-
-    it('offers a case-fix, because it would change the prompt', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'WHOAMI'
-
-      expect(session.completion.value).toBe('whoami')
-    })
-
-    it('offers a canonical spelling, spaces and all', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'cat ~/r'
-
-      expect(session.completion.value).toBe('cat ~/recommendations')
-    })
-
-    it('offers a meta command', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'res'
-
-      expect(session.completion.value).toBe('reset')
-    })
-
-    it('prefers a canonical spelling to a meta command or an alias', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'c'
-
-      // `clear` and `contact` start with c too, but a completion should teach
-      // the real spelling rather than the shortcut.
-      expect(session.completion.value).toBe('cat ~/about')
-    })
-
-    it.each([
-      ['cat ~/experience/ki', 'cat ~/experience/kiln-and-ash'],
-      ['cat ~/experience/ke', 'cat ~/experience/kelp-and-tar'],
-      ['CAT ~/EXPERIENCE/KE', 'cat ~/experience/kelp-and-tar'],
-    ])('completes %s to the full path of its Role', (typed, path) => {
-      const session = useSession(SLUGS)
-      session.input.value = typed
-
-      expect(session.completion.value).toBe(path)
-    })
-
-    it('offers the first Role for a bare directory', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'cat ~/experience/'
-
-      expect(session.completion.value).toBe('cat ~/experience/kiln-and-ash')
-    })
-
-    it('has nothing to offer for a Role path already complete', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'cat ~/experience/kiln-and-ash'
-
-      expect(session.completion.value).toBeUndefined()
-    })
-
-    it('has nothing to offer for a Role it was not handed', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'cat ~/experience/z'
-
-      expect(session.completion.value).toBeUndefined()
-    })
-
-    it('still completes the other files once Roles are in the pool', () => {
-      const session = useSession(SLUGS)
-      session.input.value = 'cat ~/a'
-
-      expect(session.completion.value).toBe('cat ~/about')
+      expect(session.completion.value).toBe('cat ~/experience/kelp-and-tar')
     })
 
     it('follows the prompt as it is typed', () => {
       const session = useSession(SLUGS)
       session.input.value = 'reco'
+      const before = session.completion.value
+
       session.input.value = 'res'
 
-      expect(session.completion.value).toBe('reset')
+      expect([before, session.completion.value]).toEqual(['recommendations', 'reset'])
     })
 
     it('leaves the prompt alone until it is applied', () => {

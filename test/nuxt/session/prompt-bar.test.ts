@@ -1,5 +1,5 @@
 import type { ThemeChoice } from '#shared/theme'
-import type { MetaCommand, SessionCommand } from '~/composables/useSession'
+import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
