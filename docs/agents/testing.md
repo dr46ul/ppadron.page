@@ -369,9 +369,11 @@ The suite uses `mountSuspended` for anything that needs a component, and
 Vitest browser mode are available from `@nuxt/test-utils` but are not in use —
 reach for one when a test actually needs it, not for completeness.
 
-**A composable does not always need a component.** `useSession()` holds no
-component state, so its tests call it directly and `use-session.test.ts` mounts
-nothing at all.
+**A composable with a mount hook is called in a host.** Outside a component
+`onMounted` never runs and Vue warns. `hosted(() => useSession(slugs))`, in
+`test/nuxt/hosted.ts`, mounts an empty component around the call and returns
+what the composable returned. `useSession()` needs it because it calls
+`useTheme()`; its tests still never mount `Terminal`.
 
 **`test/unit/contrast.ts` is the palette's oracle.** It converts oklch to sRGB,
 composites `in srgb` and returns a WCAG ratio, so a test can recompute what a

@@ -1,12 +1,13 @@
 import type { EnquiryDraft } from '#shared/enquiry'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useContactRoute } from '../contact-route'
+import { hosted } from '../hosted'
 import { loadSpanish } from '../messages'
 
 /**
- * `useSession()` holds no component state, so every test here calls it
- * directly rather than reaching it through `Terminal`'s DOM — no component is
- * mounted in this file. `Terminal`'s own tests cover the wiring.
+ * `useSession()` holds no component state, so every test here calls it in an
+ * empty host rather than reaching it through `Terminal`'s DOM. `Terminal`'s own
+ * tests cover the wiring.
  */
 
 useContactRoute()
@@ -35,7 +36,7 @@ describe('useSession', () => {
 
   describe('exec', () => {
     it('ignores an empty command', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       const before = session.entries.value.length
 
       session.exec('')
@@ -44,7 +45,7 @@ describe('useSession', () => {
     })
 
     it('ignores whitespace on its own', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       const before = session.entries.value.length
 
       session.exec('   \t  ')
@@ -53,7 +54,7 @@ describe('useSession', () => {
     })
 
     it('echoes the command before it has any output', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('help')
 
@@ -65,7 +66,7 @@ describe('useSession', () => {
     })
 
     it('prints what a canonical command asks for', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('cat ~/colophon')
       await vi.runAllTimersAsync()
@@ -74,7 +75,7 @@ describe('useSession', () => {
     })
 
     it('echoes what the visitor typed, not what it resolved to', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('work')
       await vi.runAllTimersAsync()
@@ -83,7 +84,7 @@ describe('useSession', () => {
     })
 
     it('looks for a command it does not have before reporting it', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('sudo rm -rf /')
       await vi.advanceTimersByTimeAsync(299)
@@ -98,7 +99,7 @@ describe('useSession', () => {
 
   describe('reading one Role', () => {
     it('prints Role detail and records which Role it printed', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('cat ~/experience/kelp-and-tar')
       await vi.runAllTimersAsync()
@@ -111,7 +112,7 @@ describe('useSession', () => {
     })
 
     it('opens a Role by slug through the Command, so it echoes and can be recalled', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.openRole('kiln-and-ash')
       await vi.runAllTimersAsync()
@@ -130,7 +131,7 @@ describe('useSession', () => {
     })
 
     it('prints a Role again when it is asked for again, up to the cap', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       for (let i = 0; i < 12; i++) {
         session.exec('cat ~/experience/kiln-and-ash')
@@ -151,7 +152,7 @@ describe('useSession', () => {
 
   describe('the seeded transcript', () => {
     it('opens with the whole tour already printed', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       expect(session.entries.value.map(entry => entry.output)).toEqual([
         'whoami',
@@ -163,13 +164,13 @@ describe('useSession', () => {
     })
 
     it('does not animate what the visitor did not run', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       expect(session.entries.value.every(entry => !entry.animate)).toBe(true)
     })
 
     it('echoes each seeded command by its canonical spelling', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       expect(session.entries.value.map(entry => entry.cmd)).toEqual([
         'whoami',
@@ -181,7 +182,7 @@ describe('useSession', () => {
     })
 
     it('opens with the banner showing and nothing dropped', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       expect(session.trimmed.value).toBe(0)
     })
@@ -197,7 +198,7 @@ describe('useSession', () => {
     }
 
     it('grows up to the cap without dropping anything', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       await overflow(session, 9)
 
@@ -206,7 +207,7 @@ describe('useSession', () => {
     })
 
     it('holds at the cap and counts what it dropped', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       await overflow(session, 12)
 
@@ -215,7 +216,7 @@ describe('useSession', () => {
     })
 
     it('drops the oldest block first', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       await overflow(session, 12)
 
@@ -226,7 +227,7 @@ describe('useSession', () => {
 
   describe('clear', () => {
     it('empties the scrollback', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('clear')
 
@@ -234,7 +235,7 @@ describe('useSession', () => {
     })
 
     it('forgets how many blocks were dropped', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       for (let i = 0; i < 12; i++) {
         session.exec('help')
@@ -246,7 +247,7 @@ describe('useSession', () => {
     })
 
     it('leaves itself in the history', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('clear')
       session.recall(1)
@@ -259,43 +260,47 @@ describe('useSession', () => {
     afterEach(() => {
       delete document.documentElement.dataset.theme
       localStorage.clear()
-      clearNuxtState('scheme')
       clearNuxtState('theme')
     })
 
-    function scheme() {
-      return useTheme().scheme.value
+    function painted() {
+      return document.documentElement.dataset.theme
     }
 
     it('switches dark to light when run on its own', () => {
-      useTheme().set('dark')
+      hosted(useTheme).set('dark')
 
-      useSession(SLUGS).exec('theme')
+      hosted(() => useSession(SLUGS)).exec('theme')
 
-      expect(scheme()).toBe('light')
+      expect(painted()).toBe('teletype')
     })
 
     it('switches light back to dark when run on its own', () => {
-      useTheme().set('light')
+      hosted(useTheme).set('light')
 
-      useSession(SLUGS).exec('theme')
+      hosted(() => useSession(SLUGS)).exec('theme')
 
-      expect(scheme()).toBe('dark')
+      expect(painted()).toBe('terminal')
     })
 
-    it.each(['light', 'dark'] as const)('sets %s by name, whichever was showing', (named) => {
-      const session = useSession(SLUGS)
+    it.each([
+      { named: 'light', shown: 'teletype' },
+      { named: 'dark', shown: 'terminal' },
+    ])('sets $named by name, whichever was showing', ({ named, shown }) => {
+      const session = hosted(() => useSession(SLUGS))
+      const theme = hosted(useTheme)
 
-      for (const from of ['dark', 'light'] as const) {
-        useTheme().set(from)
+      const after = (['dark', 'light'] as const).map((from) => {
+        theme.set(from)
         session.exec(`theme ${named}`)
+        return painted()
+      })
 
-        expect(scheme()).toBe(named)
-      }
+      expect(after).toEqual([shown, shown])
     })
 
     it('prints nothing, because the page changing is the answer', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       const before = session.entries.value.length
 
       session.exec('theme')
@@ -304,7 +309,7 @@ describe('useSession', () => {
     })
 
     it('leaves itself in the history as typed', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('theme light')
       session.recall(1)
@@ -313,7 +318,7 @@ describe('useSession', () => {
     })
 
     it('empties the prompt', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       session.input.value = 'theme'
 
       session.exec(session.input.value)
@@ -341,7 +346,7 @@ describe('useSession', () => {
 
     /** Runs a command and lets the navigation it starts settle. */
     async function run(typed: string) {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       session.exec(typed)
       await vi.runAllTimersAsync()
       return session
@@ -400,7 +405,7 @@ describe('useSession', () => {
 
   describe('recognising', () => {
     it('knows a line it would act on or print an answer to, and no other', () => {
-      const { recognises } = useSession(SLUGS)
+      const { recognises } = hosted(() => useSession(SLUGS))
 
       expect([
         'whoami',
@@ -420,7 +425,7 @@ describe('useSession', () => {
 
   describe('reset', () => {
     it('puts the transcript back as it loaded', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('help')
       await vi.runAllTimersAsync()
@@ -437,7 +442,7 @@ describe('useSession', () => {
     })
 
     it('forgets how many blocks were dropped', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       for (let i = 0; i < 12; i++) {
         session.exec('help')
@@ -449,7 +454,7 @@ describe('useSession', () => {
     })
 
     it('leaves no trace of itself in the history', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('whoami')
       session.exec('reset')
@@ -459,7 +464,7 @@ describe('useSession', () => {
     })
 
     it('empties a part-typed prompt', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.input.value = 'sudo '
       session.exec('reset')
@@ -468,7 +473,7 @@ describe('useSession', () => {
     })
 
     it('throws away the Enquiry draft and its state', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.enquiry.edit(enquiry())
       await session.enquiry.submit()
@@ -484,7 +489,7 @@ describe('useSession', () => {
 
   describe('the enquiry form', () => {
     it('stays a singleton however often it is run', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.exec('mail pavel')
       await vi.runAllTimersAsync()
@@ -499,7 +504,7 @@ describe('useSession', () => {
     })
 
     it('reopens on a clean slate after a sent Enquiry', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.enquiry.edit(enquiry())
       await session.enquiry.submit()
@@ -516,7 +521,7 @@ describe('useSession', () => {
     })
 
     it('keeps what the visitor had already typed', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.enquiry.edit(enquiry({ message: 'half a thought' }))
       session.exec('mail pavel')
@@ -528,14 +533,14 @@ describe('useSession', () => {
 
   describe('completion', () => {
     it('offers the path of a Role it was handed', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       session.input.value = 'cat ~/experience/ke'
 
       expect(session.completion.value).toBe('cat ~/experience/kelp-and-tar')
     })
 
     it('follows the prompt as it is typed', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       session.input.value = 'reco'
       const before = session.completion.value
 
@@ -545,7 +550,7 @@ describe('useSession', () => {
     })
 
     it('leaves the prompt alone until it is applied', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       session.input.value = 'reco'
 
       expect({ completion: session.completion.value, input: session.input.value })
@@ -555,7 +560,7 @@ describe('useSession', () => {
 
   describe('recall', () => {
     function withHistory() {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       session.exec('whoami')
       session.exec('help')
 
@@ -563,7 +568,7 @@ describe('useSession', () => {
     }
 
     it('has nothing to recall on a fresh session', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       session.recall(1)
 
@@ -630,7 +635,7 @@ describe('useSession', () => {
     }
 
     it('prints without a think delay', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       prefersReducedMotion(true)
 
       // Even `help`, the quickest command, normally takes a beat.
@@ -641,7 +646,7 @@ describe('useSession', () => {
     })
 
     it('asks the visitor, rather than assuming', () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       const matchMedia = prefersReducedMotion(true)
 
       session.exec('help')
@@ -650,7 +655,7 @@ describe('useSession', () => {
     })
 
     it('jumps to the foot of the output instead of gliding', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       prefersReducedMotion(true)
       const scrollTo = vi.fn()
       vi.stubGlobal('scrollTo', scrollTo)
@@ -664,7 +669,7 @@ describe('useSession', () => {
     })
 
     it('glides when the visitor has not asked it not to', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
       prefersReducedMotion(false)
       const scrollTo = vi.fn()
       vi.stubGlobal('scrollTo', scrollTo)
@@ -690,9 +695,9 @@ describe('useSession', () => {
      */
     async function printBlockAt(top: number) {
       const block = document.createElement('div')
-      const session = useSession(SLUGS, id => id === session.entries.value.at(-1)!.id
+      const session: ReturnType<typeof useSession> = hosted(() => useSession(SLUGS, id => id === session.entries.value.at(-1)!.id
         ? block
-        : undefined)
+        : undefined))
       vi.spyOn(document.body, 'scrollHeight', 'get').mockReturnValue(5000)
       vi.stubGlobal('innerHeight', 800)
       const scrollTo = vi.fn()
@@ -734,7 +739,7 @@ describe('useSession', () => {
 
   describe('a block dropped while the machine is still thinking', () => {
     it('prints nothing and does not fall over', async () => {
-      const session = useSession(SLUGS)
+      const session = hosted(() => useSession(SLUGS))
 
       // Fifteen: enough overflow to drop the slow command before its timer fires.
       session.exec('cat ~/recommendations')
