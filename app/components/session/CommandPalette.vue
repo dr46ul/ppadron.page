@@ -6,7 +6,7 @@
  * way `help` prints it.
  */
 import type { ThemeChoice } from '#shared/theme'
-import type { MetaCommand, SessionCommand } from '~/composables/useSession'
+import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { THEME_CHOICES } from '#shared/theme'
 import { useCommandLabel } from '~/composables/useCommandLabel'
 
@@ -43,8 +43,8 @@ const themeLabels = computed(() => ({
 }) satisfies Record<ThemeChoice, string>)
 
 /** The meta commands' names: identifiers, so no Locale touches them. */
-const themeCommand = 'theme'
-const languageCommand = 'lang'
+const themeCommand = 'theme' satisfies MetaCommand['cmd']
+const languageCommand = 'lang' satisfies MetaCommand['cmd']
 
 const query = ref('')
 

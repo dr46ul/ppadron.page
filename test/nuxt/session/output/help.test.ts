@@ -1,4 +1,4 @@
-import type { MetaCommand, SessionCommand } from '~/composables/useSession'
+import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import Help from '~/components/session/output/Help.vue'

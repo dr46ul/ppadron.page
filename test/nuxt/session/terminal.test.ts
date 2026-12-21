@@ -1198,6 +1198,24 @@ describe('terminal', () => {
     })
   })
 
+  describe('following the output', () => {
+    afterEach(() => {
+      vi.restoreAllMocks()
+      vi.unstubAllGlobals()
+    })
+
+    it('lands on the block that has just printed when it is taller than the window', async () => {
+      const session = await mountTerminal()
+      vi.spyOn(document.body, 'scrollHeight', 'get').mockReturnValue(5000)
+      vi.stubGlobal('innerHeight', 800)
+      const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
+
+      await session.run('ls ~/experience')
+
+      expect(scrollIntoView.mock.contexts).toEqual([session.entries().at(-1)!.element])
+    })
+  })
+
   describe('the command line over each block', () => {
     function label(block: ReturnType<Awaited<ReturnType<typeof mountTerminal>>['output']>) {
       return block.find('[data-entry-label]')

@@ -75,5 +75,5 @@ components actually depend on in the repository rather than in `node_modules`,
 and drops ~7kB of stock light and dark theme CSS that nothing could select.
 
 **Content lives in `app/data/`, not in components.** Output components render
-Roles and Recommendations; `useSession.ts` owns what a command _means_. Adding
+Roles and Recommendations; `app/utils/shell.ts` owns what a command _means_. Adding
 a section means adding a command and an output component, not a page section.

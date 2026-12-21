@@ -15,10 +15,10 @@
  * lives in the prompt at the foot, which is where a terminal's status line has
  * always been. See docs/adr/0004-the-site-is-a-terminal-session.md.
  */
-import type { SessionOutput } from '~/composables/useSession'
+import type { SessionOutput } from '~/utils/shell'
 import { useCommandLabel } from '~/composables/useCommandLabel'
-import { commands, metaCommands } from '~/composables/useSession'
 import { recommendations } from '~/data/recommendations'
+import { COMMANDS, commands, metaCommands } from '~/utils/shell'
 
 // Terminal is the only component that picks a Locale's Content; the Outputs
 // below receive it already in the right language.
@@ -26,6 +26,15 @@ const { d, locale, setLocale } = useI18n()
 const content = computed(() => contentFor(locale.value))
 const profile = computed(() => content.value.profile)
 const roles = computed(() => content.value.roles)
+
+const blocks = new Map<number, Element>()
+
+function holdBlock(id: number, block: unknown) {
+  if (block instanceof Element)
+    blocks.set(id, block)
+  else
+    blocks.delete(id)
+}
 
 // Terminal is the only session consumer: no output component injects it, so
 // there is nothing to provide down the tree. See
@@ -41,13 +50,11 @@ const {
   completion,
   recall,
   enquiry,
-} = useSession(roles.value.map(role => role.slug))
+} = useSession(roles.value.map(role => role.slug), id => blocks.get(id))
 
-// Fails loudly if `help`, `whoami` or the background leaves the command list, rather than
-// printing a name that no longer runs.
-const helpCommand = commands.find(command => command.output === 'help')!.cmd
-const whoamiCommand = commands.find(command => command.output === 'whoami')!.cmd
-const backgroundCommand = commands.find(command => command.output === 'background')!.cmd
+const helpCommand = COMMANDS.help.cmd
+const whoamiCommand = COMMANDS.whoami.cmd
+const backgroundCommand = COMMANDS.background.cmd
 
 /** The terminal the banner says the Visitor logged in on: an identifier, so no Locale touches it. */
 const tty = 'ttys002'
@@ -178,9 +185,11 @@ function focusPrompt(event: MouseEvent) {
       </p>
 
       <div>
+        <!-- `data-entry` is how the tests and `pnpm look` find a block. -->
         <div
           v-for="entry in entries"
           :key="entry.id"
+          :ref="block => holdBlock(entry.id, block)"
           :data-entry="entry.id"
           class="mb-[4.5rem] scroll-mt-10 last:mb-0"
         >
@@ -252,8 +261,10 @@ function focusPrompt(event: MouseEvent) {
               :commands
               :meta-commands
             />
+            <!-- An Output with no branch above fails the typecheck here,
+                 rather than printing as Unknown. -->
             <SessionOutputUnknown
-              v-else
+              v-else-if="entry.output satisfies 'unknown'"
               :cmd="entry.cmd"
               :help-command
               @help="exec(helpCommand)"

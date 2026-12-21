@@ -1,14 +1,15 @@
 <script lang="ts" setup>
-import type { MetaCommand, SessionCommand } from '~/composables/useSession'
+import type { Alias, MetaCommand, SessionCommand } from '~/utils/shell'
 import { useCommandLabel } from '~/composables/useCommandLabel'
+import { rolePath } from '~/utils/shell'
 
 defineProps<{ commands: SessionCommand[], metaCommands: MetaCommand[] }>()
 
 const labelOf = useCommandLabel()
 
 /** Commands and words the prompt accepts: identifiers, so no Locale touches them. */
-const roleForm = 'cat ~/experience/<role>'
-const plainWords = { experience: 'experience', contact: 'contact' }
+const roleForm = rolePath('<role>')
+const plainWords = { experience: 'experience', contact: 'contact' } satisfies Record<string, Alias>
 </script>
 
 <template>

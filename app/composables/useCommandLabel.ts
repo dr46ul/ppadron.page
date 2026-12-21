@@ -1,4 +1,4 @@
-import type { CommandOutput, MetaCommand, SessionCommand } from '~/composables/useSession'
+import type { CommandOutput, MetaCommand, SessionCommand } from '~/utils/shell'
 
 /**
  * What a Command does, in the Session's Locale. A Command's name is an
