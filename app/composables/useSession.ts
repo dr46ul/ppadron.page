@@ -22,7 +22,8 @@ export interface SessionEntry {
  */
 const SCROLLBACK = 14
 
-export function useSession(roleSlugs: string[]) {
+/** `blockOf` finds the element an entry is printed in; with none, there is only the foot to scroll to. */
+export function useSession(roleSlugs: string[], blockOf: (id: number) => Element | undefined = () => undefined) {
   let nextId = 0
 
   function seed(): SessionEntry[] {
@@ -68,14 +69,12 @@ export function useSession(roleSlugs: string[]) {
   }
 
   /**
-   * Follow a block that has just printed: to the foot of the page, unless the
-   * block is taller than the window, when the foot would leave the Visitor at
-   * its end and they would have to scroll back up to find where it starts.
-   * Found by the `data-entry` Terminal stamps on each block; with none
-   * rendered, there is only the foot to go to.
+   * To the foot of the page, unless the block is taller than the window: the
+   * foot would leave the Visitor at its end, and they would have to scroll back
+   * up to find where it starts.
    */
   function scrollToPrinted(id: number) {
-    const block = document.querySelector(`[data-entry="${id}"]`)
+    const block = blockOf(id)
     const foot = document.body.scrollHeight - window.innerHeight
     if (block && window.scrollY + block.getBoundingClientRect().top < foot) {
       block.scrollIntoView({

@@ -27,6 +27,15 @@ const content = computed(() => contentFor(locale.value))
 const profile = computed(() => content.value.profile)
 const roles = computed(() => content.value.roles)
 
+const blocks = new Map<number, Element>()
+
+function holdBlock(id: number, block: unknown) {
+  if (block instanceof Element)
+    blocks.set(id, block)
+  else
+    blocks.delete(id)
+}
+
 // Terminal is the only session consumer: no output component injects it, so
 // there is nothing to provide down the tree. See
 // docs/adr/0007-output-components-are-pure.md.
@@ -41,7 +50,7 @@ const {
   completion,
   recall,
   enquiry,
-} = useSession(roles.value.map(role => role.slug))
+} = useSession(roles.value.map(role => role.slug), id => blocks.get(id))
 
 const helpCommand = COMMANDS.help.cmd
 const whoamiCommand = COMMANDS.whoami.cmd
@@ -176,9 +185,11 @@ function focusPrompt(event: MouseEvent) {
       </p>
 
       <div>
+        <!-- `data-entry` is how the tests and `pnpm look` find a block. -->
         <div
           v-for="entry in entries"
           :key="entry.id"
+          :ref="block => holdBlock(entry.id, block)"
           :data-entry="entry.id"
           class="mb-[4.5rem] scroll-mt-10 last:mb-0"
         >
@@ -250,8 +261,10 @@ function focusPrompt(event: MouseEvent) {
               :commands
               :meta-commands
             />
+            <!-- An Output with no branch above fails the typecheck here,
+                 rather than printing as Unknown. -->
             <SessionOutputUnknown
-              v-else
+              v-else-if="entry.output satisfies 'unknown'"
               :cmd="entry.cmd"
               :help-command
               @help="exec(helpCommand)"

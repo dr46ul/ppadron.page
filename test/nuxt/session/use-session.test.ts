@@ -682,7 +682,6 @@ describe('useSession', () => {
     afterEach(() => {
       vi.restoreAllMocks()
       vi.unstubAllGlobals()
-      document.querySelectorAll('[data-entry]').forEach(block => block.remove())
     })
 
     /**
@@ -690,16 +689,16 @@ describe('useSession', () => {
      * at 4200. `top` is where the printed block starts on that page.
      */
     async function printBlockAt(top: number) {
-      const session = useSession(SLUGS)
+      const block = document.createElement('div')
+      const session = useSession(SLUGS, id => id === session.entries.value.at(-1)!.id
+        ? block
+        : undefined)
       vi.spyOn(document.body, 'scrollHeight', 'get').mockReturnValue(5000)
       vi.stubGlobal('innerHeight', 800)
       const scrollTo = vi.fn()
       vi.stubGlobal('scrollTo', scrollTo)
 
       session.exec('ls ~/experience')
-      const block = document.createElement('div')
-      block.dataset.entry = String(session.entries.value.at(-1)!.id)
-      document.body.append(block)
       vi.spyOn(block, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({ y: top, height: 5000 - top }))
       const scrollIntoView = vi.spyOn(block, 'scrollIntoView').mockImplementation(() => {})
       await vi.runAllTimersAsync()
