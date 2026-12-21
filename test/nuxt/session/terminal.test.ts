@@ -274,6 +274,7 @@ describe('terminal', () => {
     })
 
     it('prints it in the banner alone, never in the prompt bar', async () => {
+      data.profile.availability = { open: true, label: 'Free from the equinox' }
       const { promptBar } = await mountTerminal()
 
       expect(promptBar().text()).not.toContain('Free from the equinox')
@@ -604,11 +605,16 @@ describe('terminal', () => {
 
   describe('reading a Role', () => {
     it('hands the Role the Command names to the Role detail output', async () => {
-      data.roles.push(roleFixture({
-        slug: 'kelp-and-tar',
-        from: '1994-01',
-        account: ['Dried kelp on the roof until the tar ran out.'],
-      }))
+      data.roles = [
+        roleFixture({
+          account: ['Spent three winters learning what cooling too fast does to glaze.'],
+        }),
+        roleFixture({
+          slug: 'kelp-and-tar',
+          from: '1994-01',
+          account: ['Dried kelp on the roof until the tar ran out.'],
+        }),
+      ]
       const session = await mountTerminal()
 
       await session.run('cat ~/experience/kelp-and-tar')
