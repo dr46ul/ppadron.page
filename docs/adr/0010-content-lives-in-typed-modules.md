@@ -24,8 +24,8 @@ read it. This record is why it stays there now that there is more of it.
 
 ## Consequences
 
-**The data modules can't fail in any other test.** Every other test mocks them or
-reads a value back from them, and they sit outside the coverage gate, so
+**The data modules can't fail in any other test.** Every other test is handed
+fixtures or reads a value back from them, and they sit outside the coverage gate, so
 `test/unit/content.test.ts` holds the rules a data edit could break: no
 `[bracketed]` placeholder, Roles in order, no shared `since` or slug, every slug
 a valid path segment.

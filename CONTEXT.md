@@ -78,9 +78,9 @@ highlighted one.
 _Avoid_: Menu, launcher, modal, command bar
 
 **Content**:
-What the site says about Pavel: the Profile, the Roles, the Recommendations,
-and the list of Commands. It changes when Pavel's life changes and is handed
-to the components that print it; no component holds Content of its own.
+What the site says about Pavel: the Profile, the Roles and the Recommendations.
+It changes when Pavel's life changes and is handed to the components that print
+it; no component holds Content of its own.
 _Avoid_: Copy, data, text
 
 **Interface copy**:

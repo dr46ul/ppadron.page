@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { profile as esProfile } from '../../app/data/es/profile'
+import { recommendations } from '../../app/data/recommendations'
 import { profileTechnology, roleTechnology } from '../../app/data/technology'
 import { contentFor, contents } from '../../app/utils/content'
 
@@ -14,6 +15,11 @@ describe('contentFor', () => {
 
   it('falls back to English for a code that is not a Locale', () => {
     expect(contentFor('xx').code).toBe('en')
+  })
+
+  it('hands every Locale the same Recommendations', () => {
+    expect(['en', 'es'].map(code => contentFor(code).recommendations))
+      .toEqual([recommendations, recommendations])
   })
 
   it('joins the shared stack onto each Role', () => {

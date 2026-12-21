@@ -17,7 +17,6 @@
  */
 import type { SessionOutput } from '~/utils/shell'
 import { useCommandLabel } from '~/composables/useCommandLabel'
-import { recommendations } from '~/data/recommendations'
 import { COMMANDS, commands, metaCommands } from '~/utils/shell'
 
 // Terminal is the only component that picks a Locale's Content; the Outputs
@@ -26,6 +25,7 @@ const { d, locale, setLocale } = useI18n()
 const content = computed(() => contentFor(locale.value))
 const profile = computed(() => content.value.profile)
 const roles = computed(() => content.value.roles)
+const recommendations = computed(() => content.value.recommendations)
 
 const blocks = new Map<number, Element>()
 
