@@ -24,3 +24,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    # CodeQL refuses to run when its steps are on different versions, so
+    # init and analyze have to move in one PR.
+    groups:
+      codeql-action:
+        patterns: ['github/codeql-action*']
