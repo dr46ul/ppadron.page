@@ -3,8 +3,8 @@
 Every component under `app/components/session/output/` prints only what it is
 handed as props, and reports what happens through emits. None of them imports
 `app/data/`, and none of them reaches for the session. `Terminal` is the single
-component that reads `app/data/`, calls `useSession()`, and wires the two
-together.
+component that reads Content, through `contentFor`, calls `useSession()`, and
+wires the two together.
 
 This replaces an arrangement where each output imported the Content it printed
 and the session was provided down the tree for any output to inject. `Contact`
@@ -56,9 +56,9 @@ the Help hints — stays in the component that speaks it and never arrives as a
 prop, because it does not change when Pavel's life changes.
 
 **`Terminal` is the only place a wiring test can substitute at.** It takes no
-props by design, so `test/nuxt/session/terminal.test.ts` mocks the three data
-modules with Content the real modules cannot supply and asserts the fixture
-reaches each output. Everything else is tested by mounting one component with
+props by design, so `test/nuxt/session/terminal.test.ts` mocks the one Content
+module, `app/utils/content.ts`, with Content the real data cannot supply and
+asserts the fixture reaches each output. Everything else is tested by mounting one component with
 props, which is why the outputs reached 100% coverage at all.
 
 **A test that mounts an output never fakes a session.** There is no session to

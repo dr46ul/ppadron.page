@@ -1,128 +1,53 @@
-import type { Role } from '~/data/experience'
-import type { Profile } from '~/data/profile'
-import type { Recommendation } from '~/data/recommendations'
+import type { Content } from '~/utils/content'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import Terminal from '~/components/session/Terminal.vue'
 import { arrived, emails, useContactRoute } from '../contact-route'
+import { profileFixture, recommendationFixture, roleFixture } from '../content'
 import { byLocale, en, fill, inEachLocale, loadSpanish, markElements, plural } from '../messages'
 import { roleOf } from '../text-role'
 import { visitFrom } from '../visit-from'
 
 /**
- * Terminal is the only component that reads `app/data/`, so it takes no props
- * and the data modules are the only seam a wiring test can substitute at.
- *
- * The fixtures below are Content the real `app/data/` cannot supply, so every
- * assertion names a fixture value and checks the real Content has not leaked
- * in. A Terminal that stopped handing an output its prop fails both halves.
+ * Terminal takes no props, so `contentFor` is the only seam to substitute at.
+ * Every assertion names a fixture value, so a Terminal that stopped handing an
+ * output its prop, or that printed the real Content, fails.
  */
-const data = vi.hoisted(() => ({
-  profile: profileFixture(),
-  roles: [
-    roleFixture(),
-  ],
-  recommendations: [
-    recommendationFixture(),
-  ],
-  spanish: {
-    profile: profileFixture(),
-    roles: [
-      roleFixture(),
-    ],
-  },
-}))
+let data = dataFixture()
 
-// Getters, so the Content is read when a Terminal asks for it and a test can
-// change the fixtures before it mounts one. The technology names are the one
-// part of a Role the Locales share, so they come from a module of their own.
-vi.mock('~/data/en/profile', () => ({
-  get profile() {
-    const { stack: _stack, skills: _skills, ...prose } = data.profile
-    return prose
-  },
-}))
-vi.mock('~/data/en/experience', () => ({
-  get roles() {
-    return data.roles.map(({ stack: _stack, ...prose }) => prose)
-  },
-}))
-vi.mock('~/data/es/profile', () => ({
-  get profile() {
-    const { stack: _stack, skills: _skills, ...prose } = data.spanish.profile
-    return prose
-  },
-}))
-vi.mock('~/data/es/experience', () => ({
-  get roles() {
-    return data.spanish.roles.map(({ stack: _stack, ...prose }) => prose)
-  },
-}))
-vi.mock('~/data/technology', () => ({
-  get profileTechnology() {
-    return { stack: data.profile.stack, skills: data.profile.skills }
-  },
-  get roleTechnology() {
-    return Object.fromEntries(
-      data.roles.map(role => [
-        role.slug,
-        { stack: role.stack },
-      ]),
-    )
-  },
-}))
-vi.mock('~/data/recommendations', () => ({
-  recommendations: data.recommendations,
+// The factory is hoisted above `data`, which is safe because the substitute
+// reads it only once a Terminal asks for its Content.
+vi.mock('~/utils/content', () => ({
+  contentFor: (code: string): Content => ({
+    code,
+    ...(code === 'es'
+      ? data.spanish
+      : { profile: data.profile, roles: data.roles }),
+    recommendations: data.recommendations,
+  }),
 }))
 
 const resend = useContactRoute()
 
-function profileFixture(): Profile {
+function dataFixture() {
   return {
-    name: 'Wilhelmina Ashgrove',
-    headline: 'Systems plumber',
-    tagline: 'Unblocks the pipes nobody else will crawl into.',
-    location: 'Reykjavík',
-    intro: 'Works with teams whose build takes longer than their standup.',
-    aside: undefined,
-    email: 'wilhelmina@example.test',
-    availability: { open: true, label: 'Free from the equinox' },
-    links: {
-      github: 'https://example.test/gh-ashgrove',
-      linkedin: 'https://example.test/li-ashgrove',
-      repo: 'https://example.test/repo-ashgrove',
+    profile: profileFixture(),
+    roles: [
+      roleFixture(),
+    ],
+    recommendations: [
+      recommendationFixture(),
+    ],
+    spanish: {
+      profile: profileFixture({
+        intro: 'Trabaja con equipos cuya compilación dura más que su reunión diaria.',
+      }),
+      roles: [
+        roleFixture({
+          summary: 'Rehízo el programa de cocción para que nada se agrietara al enfriar.',
+        }),
+      ],
     },
-    stack: ['duct tape', 'a longer wrench'],
-    background: ['Learned plumbing from a lighthouse keeper.'],
-    skills: ['soldering'],
-    education: {
-      degree: 'Licence in Hydraulics',
-      faculty: 'Faculty of Water',
-      institution: 'University of Reykjavík',
-      year: '1991',
-    },
-  }
-}
-
-function roleFixture(): Role {
-  return {
-    slug: 'kiln-and-ash',
-    company: 'Kiln & Ash',
-    title: 'Kiln technician',
-    from: '1998-03',
-    to: '2001-06',
-    summary: 'Rebuilt the firing schedule so nothing cracked on the way down.',
-    account: ['Spent three winters learning what cooling too fast does to glaze.'],
-    stack: ['pyrometry', 'cone packs'],
-  }
-}
-
-function recommendationFixture(): Recommendation {
-  return {
-    quote: ['He rewired the kiln and never once mentioned it afterwards.'],
-    name: 'Ingrid Vole',
-    title: 'Kiln foreman',
-    company: 'Kiln & Ash',
   }
 }
 
@@ -207,20 +132,7 @@ describe('terminal', () => {
     })
     visitFrom('Europe/London')
 
-    Object.assign(data.profile, profileFixture())
-    data.roles.splice(0, data.roles.length, roleFixture())
-    data.recommendations.splice(
-      0,
-      data.recommendations.length,
-      recommendationFixture(),
-    )
-    Object.assign(data.spanish.profile, profileFixture(), {
-      intro: 'Trabaja con equipos cuya compilación dura más que su reunión diaria.',
-    })
-    data.spanish.roles.splice(0, data.spanish.roles.length, {
-      ...roleFixture(),
-      summary: 'Rehízo el programa de cocción para que nada se agrietara al enfriar.',
-    })
+    data = dataFixture()
   })
 
   afterEach(() => {
@@ -362,6 +274,7 @@ describe('terminal', () => {
     })
 
     it('prints it in the banner alone, never in the prompt bar', async () => {
+      data.profile.availability = { open: true, label: 'Free from the equinox' }
       const { promptBar } = await mountTerminal()
 
       expect(promptBar().text()).not.toContain('Free from the equinox')
@@ -409,7 +322,7 @@ describe('terminal', () => {
       const { component } = await mountTerminal()
       const printed = component.text()
 
-      // Everything the page says about Pavel arrives through `app/data`.
+      // Everything the page says about Pavel arrives through `contentFor`.
       expect([
         'Pavel Padron',
         'Frontend engineer',
@@ -692,12 +605,16 @@ describe('terminal', () => {
 
   describe('reading a Role', () => {
     it('hands the Role the Command names to the Role detail output', async () => {
-      data.roles.push({
-        ...roleFixture(),
-        slug: 'kelp-and-tar',
-        from: '1994-01',
-        account: ['Dried kelp on the roof until the tar ran out.'],
-      })
+      data.roles = [
+        roleFixture({
+          account: ['Spent three winters learning what cooling too fast does to glaze.'],
+        }),
+        roleFixture({
+          slug: 'kelp-and-tar',
+          from: '1994-01',
+          account: ['Dried kelp on the roof until the tar ran out.'],
+        }),
+      ]
       const session = await mountTerminal()
 
       await session.run('cat ~/experience/kelp-and-tar')

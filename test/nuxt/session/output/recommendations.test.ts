@@ -2,20 +2,9 @@ import type { Recommendation } from '~/data/recommendations'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Recommendations from '~/components/session/output/Recommendations.vue'
+import { recommendationFixture } from '../../content'
 import { byLocale, en, fill, inEachLocale, plural } from '../../messages'
 import { roleOf } from '../../text-role'
-
-function recommendation(
-  overrides: Partial<Recommendation> = {},
-): Recommendation {
-  return {
-    quote: ['Pavel shipped the migration nobody else would touch.'],
-    name: 'Alex Rivers',
-    title: 'Staff Engineer',
-    company: 'Acme',
-    ...overrides,
-  }
-}
 
 function mount(recommendations: Recommendation[]) {
   return mountSuspended(Recommendations, {
@@ -26,7 +15,7 @@ function mount(recommendations: Recommendation[]) {
 describe('recommendations output', () => {
   it('prints the quote and its attribution', async () => {
     const component = await mount([
-      recommendation({
+      recommendationFixture({
         quote: ['Pavel shipped the migration nobody else would touch.'],
         name: 'Alex Rivers',
         title: 'Staff Engineer',
@@ -44,15 +33,15 @@ describe('recommendations output', () => {
 
   it('prints the first in full and lists the rest by name, in the order handed', async () => {
     const component = await mount([
-      recommendation({
+      recommendationFixture({
         name: 'First',
         quote: ['First said this.'],
       }),
-      recommendation({
+      recommendationFixture({
         name: 'Second',
         quote: ['Second said this.'],
       }),
-      recommendation({
+      recommendationFixture({
         name: 'Third',
         quote: ['Third said this.'],
       }),
@@ -70,15 +59,15 @@ describe('recommendations output', () => {
   describe('reading another', () => {
     function three() {
       return mount([
-        recommendation({
+        recommendationFixture({
           name: 'First',
           quote: ['First said this.'],
         }),
-        recommendation({
+        recommendationFixture({
           name: 'Second',
           quote: ['Second said this.'],
         }),
-        recommendation({
+        recommendationFixture({
           name: 'Third',
           quote: ['Third said this.'],
         }),
@@ -241,7 +230,7 @@ describe('recommendations output', () => {
       return mountSuspended(Recommendations, {
         props: {
           recommendations: ['Lead', 'Second', 'Third', 'Fourth'].map(name =>
-            recommendation({
+            recommendationFixture({
               name,
               quote: [`${name} said this.`],
             })),
@@ -330,8 +319,8 @@ describe('recommendations output', () => {
   describe('the list', () => {
     function two() {
       return mount([
-        recommendation({ name: 'Lead' }),
-        recommendation({
+        recommendationFixture({ name: 'Lead' }),
+        recommendationFixture({
           name: 'Second',
           title: 'Lead UI Developer',
           company: 'Kiln & Ash',
@@ -364,8 +353,8 @@ describe('recommendations output', () => {
 
     it('counts a one-word quote in the singular', async () => {
       const component = await mount([
-        recommendation(),
-        recommendation({
+        recommendationFixture(),
+        recommendationFixture({
           quote: ['Superb.'],
         }),
       ])
@@ -375,8 +364,8 @@ describe('recommendations output', () => {
 
     it('counts a quote with no words in the plural, at nought', async () => {
       const component = await mount([
-        recommendation(),
-        recommendation({
+        recommendationFixture(),
+        recommendationFixture({
           quote: [' '],
         }),
       ])
@@ -387,8 +376,8 @@ describe('recommendations output', () => {
     it('counts a two-word quote in the plural', async () => {
       const count = 2
       const component = await mount([
-        recommendation(),
-        recommendation({
+        recommendationFixture(),
+        recommendationFixture({
           quote: [
             Array.from({ length: count }).fill('word').join(' '),
           ],
@@ -401,8 +390,8 @@ describe('recommendations output', () => {
     it('agrees the count with its noun at nought, one and two in each Locale', async () => {
       const counts = [0, 1, 2]
       const components = await Promise.all(counts.map(count => mount([
-        recommendation(),
-        recommendation({
+        recommendationFixture(),
+        recommendationFixture({
           quote: [Array.from({ length: count }).fill('word').join(' ') || ' '],
         }),
       ])))
@@ -429,7 +418,7 @@ describe('recommendations output', () => {
 
     it('is not printed when there is only the one quote', async () => {
       const component = await mount([
-        recommendation(),
+        recommendationFixture(),
       ])
 
       expect({
@@ -442,7 +431,7 @@ describe('recommendations output', () => {
 
   it('quotes each recommendation as a blockquote', async () => {
     const component = await mount([
-      recommendation({
+      recommendationFixture({
         quote: ['He left the codebase better than he found it.'],
       }),
     ])
@@ -454,7 +443,7 @@ describe('recommendations output', () => {
 
   it('keeps a long quote\'s paragraph breaks inside its one blockquote', async () => {
     const component = await mount([
-      recommendation({
+      recommendationFixture({
         quote: ['He rewrote the build.', 'Then he taught us how it worked.'],
       }),
     ])
@@ -468,9 +457,9 @@ describe('recommendations output', () => {
 
   it('numbers the listed recommendations for the print cascade', async () => {
     const component = await mount([
-      recommendation(),
-      recommendation(),
-      recommendation(),
+      recommendationFixture(),
+      recommendationFixture(),
+      recommendationFixture(),
     ])
 
     expect(component.findAll('li').map(item => item.attributes('style')))
@@ -491,7 +480,7 @@ describe('recommendations output', () => {
 
   it('holds no placeholder markers of its own', async () => {
     const component = await mount([
-      recommendation(),
+      recommendationFixture(),
     ])
 
     expect(component.findAll('[data-placeholder]')).toHaveLength(0)
@@ -500,7 +489,7 @@ describe('recommendations output', () => {
   describe('text roles', () => {
     it('sets the quote and the name as prose, the rest as chrome', async () => {
       const component = await mount([
-        recommendation({
+        recommendationFixture({
           quote: ['Pavel shipped the migration nobody else would touch.'],
           name: 'Alex Rivers',
           title: 'Staff Engineer',
@@ -519,8 +508,8 @@ describe('recommendations output', () => {
 
     it('sets a row\'s name at full strength and the rest of the list as chrome', async () => {
       const component = await mount([
-        recommendation({ name: 'Lead' }),
-        recommendation({ name: 'Second', title: 'Lead UI Developer', company: 'Kiln & Ash' }),
+        recommendationFixture({ name: 'Lead' }),
+        recommendationFixture({ name: 'Second', title: 'Lead UI Developer', company: 'Kiln & Ash' }),
       ])
 
       expect({
@@ -540,7 +529,7 @@ describe('recommendations output', () => {
 
     it('sets the provenance note as chrome', async () => {
       const component = await mount([
-        recommendation(),
+        recommendationFixture(),
       ])
 
       expect(roleOf(component, 'p', en.recommendations.provenance)).toBe('text-subtle')

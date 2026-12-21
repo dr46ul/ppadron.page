@@ -116,26 +116,37 @@ One file per subject, mirroring `app/`:
 Output components are pure: they print what they are handed as props and
 report through emits, so their tests mount them with props and never touch the
 session — see `docs/adr/0007-output-components-are-pure.md`. `Terminal` is the
-only component that reads `app/data/` and calls `useSession()`, so its tests are
-the wiring tests.
+only component that reads Content and calls `useSession()`, so its tests are the
+wiring tests.
 
-**`Terminal` takes no props, so its tests mock the data modules.** It reads
-`app/data/` by design, which makes those modules the only seam a wiring test can
-substitute at:
+**`Terminal` takes no props, so its tests mock the Content module.** It reads
+its Content from `contentFor` by design, which makes `app/utils/content.ts` the
+only seam a wiring test can substitute at:
 
 ```ts
-const data = vi.hoisted(() => ({ profile: {} as Profile }))
-vi.mock('~/data/profile', () => ({ profile: data.profile }))
+let data = dataFixture()
+vi.mock('~/utils/content', () => ({
+  contentFor: (code: string): Content => ({ code, ...data }),
+}))
+beforeEach(() => {
+  data = dataFixture()
+})
 ```
 
-The mocked binding is captured on import, so the fixture object keeps its
-identity and each test writes into it (`Object.assign`, `splice`) rather than
-reassigning it. This is also the only way to reach Content the real modules
-cannot express, such as `availability.open` being false.
+The substitute reads `data` only when `contentFor` is called, so the `beforeEach`
+rebuilds it and a test changes it before it mounts. Typing the return as
+`Content` makes a field added there a type error here. This is also the only way
+to reach Content the real modules cannot express, such as `availability.open`
+being false.
+
+**Content fixtures come from `test/nuxt/content.ts`.** `profileFixture`,
+`roleFixture` and `recommendationFixture` each build a whole record and take
+overrides. A test that depends on a value passes it as an override, so the value
+stays visible in that test.
 
 ### What belongs in the Content invariants test
 
-Every other test mocks the data modules or reads a value back from them, so
+Every other test is handed fixtures or reads a value back from `app/data/`, so
 `test/unit/content.test.ts` is the only place a bad data edit can fail. It holds
 rules that are true of any Content: no `[bracketed]` placeholder, Roles most
 recent first, no shared `since` or slug, every slug a valid path segment. It
@@ -166,9 +177,9 @@ What it does not assert, and where that lives instead:
   The e2e file keeps one refusal, to prove the path is served.
 
 That last one is the whole reason the project earns a second seam. `Terminal`'s
-tests mock the three data modules, and `app/data/` is outside the coverage
+tests mock the Content module, and `app/data/` is outside the coverage
 allowlist, so the wire from a data module to shipped HTML is the one join no
-other test can see. The e2e project cannot mock those modules — it runs a real
+other test can see. The e2e project cannot mock that module — it runs a real
 built server — which is exactly what qualifies it.
 
 The rule that follows: **one assertion per seam, and nothing a `test/nuxt` test

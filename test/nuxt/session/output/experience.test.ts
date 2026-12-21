@@ -2,22 +2,9 @@ import type { Role } from '~/data/experience'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Experience from '~/components/session/output/Experience.vue'
+import { roleFixture } from '../../content'
 import { en } from '../../messages'
 import { roleOf } from '../../text-role'
-
-function role(overrides: Partial<Role> = {}): Role {
-  return {
-    slug: 'acme',
-    company: 'Acme',
-    title: 'Engineer',
-    from: '2022-05',
-    to: null,
-    summary: 'Built the thing that made the other thing work.',
-    account: ['Built the thing, then the other thing.'],
-    stack: ['TypeScript', 'Vue', 'Vitest'],
-    ...overrides,
-  }
-}
 
 function mount(roles: Role[]) {
   return mountSuspended(Experience, {
@@ -28,9 +15,11 @@ function mount(roles: Role[]) {
 describe('experience output', () => {
   it('prints every field of every role it is handed', async () => {
     const component = await mount([
-      role({
+      roleFixture({
         company: 'Acme',
         title: 'Engineer',
+        from: '2022-05',
+        to: null,
         summary: 'Built the thing that made the other thing work.',
       }),
     ])
@@ -46,7 +35,7 @@ describe('experience output', () => {
 
   it('joins the head of a role\'s stack with a middle dot', async () => {
     const component = await mount([
-      role({
+      roleFixture({
         stack: [
           'TypeScript',
           'Vue',
@@ -64,7 +53,7 @@ describe('experience output', () => {
 
   it('leaves the rest of the stack to the Role detail', async () => {
     const component = await mount([
-      role({
+      roleFixture({
         stack: [
           'TypeScript',
           'Vue',
@@ -82,7 +71,7 @@ describe('experience output', () => {
 
   it('prints a role whose stack is empty', async () => {
     const component = await mount([
-      role({ company: 'Acme', stack: [] }),
+      roleFixture({ company: 'Acme', stack: [] }),
     ])
 
     const text = component.text()
@@ -95,9 +84,9 @@ describe('experience output', () => {
 
   it('keeps the order it was handed', async () => {
     const component = await mount([
-      role({ company: 'Newest', from: '2022-01' }),
-      role({ company: 'Middle', from: '2019-01' }),
-      role({ company: 'Oldest', from: '2016-01' }),
+      roleFixture({ company: 'Newest', from: '2022-01', to: null }),
+      roleFixture({ company: 'Middle', from: '2019-01', to: null }),
+      roleFixture({ company: 'Oldest', from: '2016-01', to: null }),
     ])
 
     expect(component.findAll('li').map(item => item.text())).toEqual([
@@ -109,9 +98,9 @@ describe('experience output', () => {
 
   it('accents the most recent role and mutes the rest', async () => {
     const component = await mount([
-      role({ from: '2022-01' }),
-      role({ from: '2019-01' }),
-      role({ from: '2016-01' }),
+      roleFixture({ from: '2022-01', to: null }),
+      roleFixture({ from: '2019-01', to: null }),
+      roleFixture({ from: '2016-01', to: null }),
     ])
 
     expect(component.findAll('time').map(time =>
@@ -125,7 +114,7 @@ describe('experience output', () => {
 
   it('prints the years of a role that has ended', async () => {
     const component = await mount([
-      role({ from: '2013-04', to: '2016-08' }),
+      roleFixture({ from: '2013-04', to: '2016-08' }),
     ])
 
     expect(component.get('time').text()).toBe('2013 — 2016')
@@ -133,7 +122,7 @@ describe('experience output', () => {
 
   it('gives each role a machine-readable start date', async () => {
     const component = await mount([
-      role({ from: '2013-04', to: '2016-08' }),
+      roleFixture({ from: '2013-04', to: '2016-08' }),
     ])
 
     expect(component.get('time').attributes('datetime')).toBe('2013-04')
@@ -141,8 +130,8 @@ describe('experience output', () => {
 
   it('numbers the roles for the print cascade', async () => {
     const component = await mount([
-      role({ from: '2022-01' }),
-      role({ from: '2019-01' }),
+      roleFixture({ from: '2022-01', to: null }),
+      roleFixture({ from: '2019-01', to: null }),
     ])
 
     expect(component.findAll('li').map(item => item.attributes('style')))
@@ -168,8 +157,18 @@ describe('experience output', () => {
 
     it('gives every role a button of its own, reporting its slug', async () => {
       const component = await mount([
-        role({ slug: 'kiln-and-ash', company: 'Kiln & Ash', from: '2022-01' }),
-        role({ slug: 'kelp-and-tar', company: 'Kelp & Tar', from: '2019-01' }),
+        roleFixture({
+          slug: 'kiln-and-ash',
+          company: 'Kiln & Ash',
+          from: '2022-01',
+          to: null,
+        }),
+        roleFixture({
+          slug: 'kelp-and-tar',
+          company: 'Kelp & Tar',
+          from: '2019-01',
+          to: null,
+        }),
       ])
 
       await button(component, 'Kelp & Tar').trigger('click', { detail: 1 })
@@ -183,7 +182,7 @@ describe('experience output', () => {
 
     it('names the role in the button and leaves the summary outside it', async () => {
       const component = await mount([
-        role({
+        roleFixture({
           company: 'Kiln & Ash',
           title: 'Kiln technician',
           summary: 'Rebuilt the firing schedule.',
@@ -206,7 +205,7 @@ describe('experience output', () => {
 
     it('keeps the click from reaching the session behind it', async () => {
       const component = await mount([
-        role(),
+        roleFixture(),
       ])
       const behind = vi.fn()
       component.element.parentElement!.addEventListener('click', behind)
@@ -223,7 +222,7 @@ describe('experience output', () => {
 
       it('stays shut when a pointer drag across the name ends on the button', async () => {
         const component = await mount([
-          role(),
+          roleFixture(),
         ])
         window.getSelection()!.selectAllChildren(component.get('button').element)
 
@@ -234,7 +233,7 @@ describe('experience output', () => {
 
       it('still opens from the keyboard, whose click has no pointer behind it', async () => {
         const component = await mount([
-          role({ slug: 'kiln-and-ash' }),
+          roleFixture({ slug: 'kiln-and-ash' }),
         ])
         window.getSelection()!.selectAllChildren(component.get('p').element)
 
@@ -249,7 +248,7 @@ describe('experience output', () => {
 
   it('holds no placeholder markers of its own', async () => {
     const component = await mount([
-      role(),
+      roleFixture(),
     ])
 
     expect(component.findAll('[data-placeholder]')).toHaveLength(0)
@@ -258,9 +257,10 @@ describe('experience output', () => {
   describe('text roles', () => {
     it('sets the summary as prose, the title as a label, the tech as chrome', async () => {
       const component = await mount([
-        role({
+        roleFixture({
           title: 'Kiln technician',
           summary: 'Built the thing that made the other thing work.',
+          stack: ['TypeScript', 'Vue'],
         }),
       ])
 
@@ -273,7 +273,7 @@ describe('experience output', () => {
 
     it('sets the NDA note as chrome and leaves the company at full strength', async () => {
       const component = await mount([
-        role({ company: 'Kiln & Ash' }),
+        roleFixture({ company: 'Kiln & Ash' }),
       ])
 
       expect({

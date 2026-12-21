@@ -2,51 +2,33 @@ import type { Profile } from '~/data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
 import Background from '~/components/session/output/Background.vue'
+import { profileFixture } from '../../content'
 import { en } from '../../messages'
 import { roleOf } from '../../text-role'
 
-/** A Profile the real `app/data/profile.ts` cannot supply. */
-function profile(overrides: Partial<Profile> = {}): Profile {
-  return {
-    name: 'Wilhelmina Ashgrove',
-    headline: 'Systems plumber',
-    tagline: 'Unblocks the pipes nobody else will crawl into.',
-    location: 'Reykjavík',
-    intro: 'Works with teams whose build takes longer than their standup.',
-    email: 'wilhelmina@example.test',
-    availability: { open: false, label: 'Booked until spring' },
-    links: {
-      github: 'https://example.test/gh-wilhelmina',
-      linkedin: 'https://example.test/li-wilhelmina',
-      repo: 'https://example.test/the-repo',
-    },
-    stack: ['fortran', 'cobol'],
-    background: [
-      'Learned plumbing from a lighthouse keeper.',
-      'Moved inland when the light went automatic.',
-    ],
-    skills: ['soldering', 'patience', 'flux'],
-    education: {
-      degree: 'Licence in Hydraulics',
-      faculty: 'Faculty of Water',
-      institution: 'University of Reykjavík',
-      year: '1991',
-    },
-    ...overrides,
-  }
+const education = {
+  degree: 'Licence in Hydraulics',
+  faculty: 'Faculty of Water',
+  institution: 'University of Reykjavík',
+  year: '1991',
 }
 
 function mount(overrides: Partial<Profile> = {}) {
   return mountSuspended(Background, {
     props: {
-      profile: profile(overrides),
+      profile: profileFixture(overrides),
     },
   })
 }
 
 describe('background output', () => {
   it('prints each paragraph of the story as its own paragraph, in order', async () => {
-    const component = await mount()
+    const component = await mount({
+      background: [
+        'Learned plumbing from a lighthouse keeper.',
+        'Moved inland when the light went automatic.',
+      ],
+    })
 
     const paragraphs = component.findAll('p').map(paragraph => paragraph.text())
     const first = paragraphs.indexOf('Learned plumbing from a lighthouse keeper.')
@@ -65,7 +47,7 @@ describe('background output', () => {
   })
 
   it('prints every field of the education', async () => {
-    const component = await mount()
+    const component = await mount({ education })
 
     const text = component.text()
     expect([
@@ -76,7 +58,11 @@ describe('background output', () => {
   })
 
   it('reads story, then skills, then education', async () => {
-    const component = await mount()
+    const component = await mount({
+      background: ['Moved inland when the light went automatic.'],
+      skills: ['soldering'],
+      education,
+    })
 
     const text = component.text()
     const positions = [
@@ -89,7 +75,11 @@ describe('background output', () => {
   })
 
   it('prints nothing of the Profile that belongs to whoami or the Colophon', async () => {
-    const component = await mount()
+    const component = await mount({
+      headline: 'Systems plumber',
+      tagline: 'Unblocks the pipes nobody else will crawl into.',
+      stack: ['fortran', 'cobol'],
+    })
 
     const text = component.text()
     expect([
@@ -108,7 +98,11 @@ describe('background output', () => {
 
   describe('empty lists', () => {
     it('still prints the skills and education when the story is empty', async () => {
-      const component = await mount({ background: [] })
+      const component = await mount({
+        background: [],
+        skills: ['soldering'],
+        education,
+      })
 
       const text = component.text()
       expect(['soldering', 'Licence in Hydraulics'].filter(field => !text.includes(field)))
@@ -119,7 +113,7 @@ describe('background output', () => {
       const withSkills = await mount({
         skills: ['soldering'],
       })
-      const without = await mount({ skills: [] })
+      const without = await mount({ skills: [], education })
 
       expect({
         labelledWithSkills: withSkills.text().includes(en.background.skills),
@@ -131,7 +125,11 @@ describe('background output', () => {
 
   describe('text roles', () => {
     it('sets the story and degree as prose, the labels as labels, the rest as chrome', async () => {
-      const component = await mount()
+      const component = await mount({
+        background: ['Learned plumbing from a lighthouse keeper.'],
+        skills: ['soldering'],
+        education,
+      })
 
       expect({
         story: roleOf(component, 'p', 'Learned plumbing'),

@@ -2,46 +2,15 @@ import type { Profile } from '~/data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Colophon from '~/components/session/output/Colophon.vue'
+import { profileFixture } from '../../content'
 import { en } from '../../messages'
 import { missingClasses } from '../../missing-classes'
 import { roleOf } from '../../text-role'
 
-/**
- * A Profile the real `app/data/profile.ts` cannot supply. Every assertion
- * names a fixture value, so a Colophon that printed links of its own instead
- * of the Profile it was handed could not go green.
- */
-function profile(overrides: Partial<Profile> = {}): Profile {
-  return {
-    name: 'Wilhelmina Ashgrove',
-    headline: 'Systems plumber',
-    tagline: 'Unblocks the pipes nobody else will crawl into.',
-    location: 'Reykjavík',
-    intro: 'Works with teams whose build takes longer than their standup.',
-    email: 'wilhelmina@example.test',
-    availability: { open: false, label: 'Booked until spring' },
-    links: {
-      github: 'https://example.test/gh-wilhelmina',
-      linkedin: 'https://example.test/li-wilhelmina',
-      repo: 'https://example.test/the-repo',
-    },
-    stack: ['fortran', 'cobol'],
-    background: ['Learned plumbing from a lighthouse keeper.'],
-    skills: ['soldering'],
-    education: {
-      degree: 'Licence in Hydraulics',
-      faculty: 'Faculty of Water',
-      institution: 'University of Reykjavík',
-      year: '1991',
-    },
-    ...overrides,
-  }
-}
-
 function mount(overrides: Partial<Profile> = {}) {
   return mountSuspended(Colophon, {
     props: {
-      profile: profile(overrides),
+      profile: profileFixture(overrides),
     },
   })
 }
@@ -120,7 +89,13 @@ describe('colophon output', () => {
   })
 
   it('links to the repo alone, leaving the profiles to the footer', async () => {
-    const component = await mount()
+    const component = await mount({
+      links: {
+        github: 'https://example.test/gh-wilhelmina',
+        linkedin: 'https://example.test/li-wilhelmina',
+        repo: 'https://example.test/the-repo',
+      },
+    })
 
     expect(hrefs(component)).toEqual(['https://example.test/the-repo'])
   })
@@ -162,7 +137,9 @@ describe('colophon output', () => {
 
   describe('text roles', () => {
     it('sets the lede as prose and the stack as chrome', async () => {
-      const component = await mount()
+      const component = await mount({
+        stack: ['fortran', 'cobol'],
+      })
 
       expect({
         lede: roleOf(component, 'p', en.colophon.lede),

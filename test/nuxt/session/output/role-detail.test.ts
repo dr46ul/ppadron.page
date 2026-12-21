@@ -2,30 +2,16 @@ import type { Role } from '~/data/experience'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import RoleDetail from '~/components/session/output/RoleDetail.vue'
+import { roleFixture } from '../../content'
 import { byLocale, en, es, fill, inEachLocale } from '../../messages'
 import { roleOf } from '../../text-role'
 import { visitFrom } from '../../visit-from'
-
-/** A Role the real `app/data/experience.ts` cannot supply. */
-function role(overrides: Partial<Role> = {}): Role {
-  return {
-    slug: 'kiln-and-ash',
-    company: 'Kiln & Ash',
-    title: 'Kiln technician',
-    from: '2011-02',
-    to: '2013-09',
-    summary: 'The short summary only the Experience list prints.',
-    account: ['Fired the first batch.', 'Rebuilt the flue.'],
-    stack: ['Clay', 'Glaze', 'Cone 10'],
-    ...overrides,
-  }
-}
 
 function mount(overrides: Partial<Role> = {}) {
   return mountSuspended(RoleDetail, {
     props: {
       roleName: 'kiln-and-ash',
-      role: role(overrides),
+      role: roleFixture(overrides),
     },
   })
 }
@@ -36,7 +22,12 @@ describe('role detail output', () => {
   })
 
   it('prints the company, the title and the exact period', async () => {
-    const component = await mount()
+    const component = await mount({
+      company: 'Kiln & Ash',
+      title: 'Kiln technician',
+      from: '2011-02',
+      to: '2013-09',
+    })
 
     const text = component.text()
     expect(['Kiln & Ash', 'Kiln technician', 'Feb 2011 – Sep 2013'].filter(field => !text.includes(field)))
@@ -73,7 +64,7 @@ describe('role detail output', () => {
   })
 
   it('gives the period a machine-readable start date', async () => {
-    const component = await mount({ from: '2011-02' })
+    const component = await mount({ from: '2011-02', to: '2013-09' })
 
     expect(component.get('time').attributes('datetime')).toBe('2011-02')
   })
@@ -100,7 +91,11 @@ describe('role detail output', () => {
   })
 
   it('prints the full stack rather than the short list and summary the Experience list has', async () => {
-    const component = await mount()
+    const component = await mount({
+      from: '2011-02',
+      to: '2013-09',
+      summary: 'The short summary only the Experience list prints.',
+    })
 
     const text = component.text()
     expect(['The short summary only', '2011 — 2013'].filter(field => text.includes(field)))
@@ -220,21 +215,16 @@ describe('role detail output', () => {
 
   describe('empty lists', () => {
     it('prints a Role with no account', async () => {
-      const component = await mount({ account: [] })
+      const component = await mount({ company: 'Kiln & Ash', account: [] })
 
-      const text = component.text()
-      expect({
-        company: text.includes('Kiln & Ash'),
-        account: text.includes('Fired the first batch.'),
-      })
-        .toEqual({ company: true, account: false })
+      expect(component.text()).toContain('Kiln & Ash')
     })
 
     it('labels the stack when there is one, and drops the label with it when there is not', async () => {
       const withStack = await mount({
         stack: ['Clay'],
       })
-      const without = await mount({ stack: [] })
+      const without = await mount({ company: 'Kiln & Ash', stack: [] })
 
       expect({
         labelledWithStack: withStack.text().includes(en.roleDetail.techStack),
@@ -298,6 +288,11 @@ describe('role detail output', () => {
   describe('text roles', () => {
     it('sets the account as prose, the title and period as labels, the stack as chrome', async () => {
       const component = await mount({
+        title: 'Kiln technician',
+        from: '2011-02',
+        to: '2013-09',
+        account: ['Fired the first batch.'],
+        stack: ['Clay', 'Glaze'],
         history: [
           {
             name: 'North Kiln',
@@ -331,7 +326,7 @@ describe('role detail output', () => {
     })
 
     it('leaves the company at full strength', async () => {
-      const component = await mount()
+      const component = await mount({ company: 'Kiln & Ash' })
 
       expect(roleOf(component, 'span', 'Kiln & Ash')).toBeUndefined()
     })

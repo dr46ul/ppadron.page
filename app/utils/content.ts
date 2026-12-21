@@ -1,10 +1,21 @@
 import type { Role } from '../data/experience'
 import type { Profile } from '../data/profile'
+import type { Recommendation } from '../data/recommendations'
 import { roles as enRoles } from '../data/en/experience'
 import { profile as enProfile } from '../data/en/profile'
 import { roles as esRoles } from '../data/es/experience'
 import { profile as esProfile } from '../data/es/profile'
+import { recommendations } from '../data/recommendations'
 import { profileTechnology, roleTechnology } from '../data/technology'
+
+/** What the site says about Pavel, in one Locale. */
+export interface Content {
+  code: string
+  profile: Profile
+  roles: Role[]
+  /** The same in every Locale: a quote is printed as its author wrote it. */
+  recommendations: Recommendation[]
+}
 
 /**
  * Every Locale that has Content, in the order they were added. A new Locale is
@@ -19,11 +30,11 @@ export function written() {
 }
 
 /**
- * A Locale's Content as the Outputs take it: the prose it wrote and the
- * technology names every Locale shares. A Role the technology table lacks, or
- * lists with another shape, fails `test/unit/content.test.ts`.
+ * Each Locale's prose, joined with the technology names and Recommendations
+ * they all share. A Role the technology table lacks, or lists with another
+ * shape, fails `test/unit/content.test.ts`.
  */
-export function contents() {
+export function contents(): Content[] {
   return written().map(({ code, profile, roles }) => ({
     code,
     profile: {
@@ -45,6 +56,7 @@ export function contents() {
         })),
       }
     }),
+    recommendations,
   }))
 }
 
@@ -55,7 +67,7 @@ export function contents() {
  *
  * @example contentFor('fr') // the 'en' Content
  */
-export function contentFor(code: string) {
+export function contentFor(code: string): Content {
   const all = contents()
   return all.find(set => set.code === code) ?? all[0]!
 }

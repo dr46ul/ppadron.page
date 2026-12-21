@@ -13,7 +13,7 @@ import en from '../../i18n/locales/en.json'
 import es from '../../i18n/locales/es.json'
 import { themeScript } from '../../shared/theme'
 
-// test/nuxt mocks the data modules and cannot build, so only here can the real
+// test/nuxt mocks the Content module and cannot build, so only here can the real
 // Content, the build output and the served route be proved.
 
 function parse(html: string) {

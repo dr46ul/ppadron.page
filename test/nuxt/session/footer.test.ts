@@ -2,45 +2,15 @@ import type { Profile } from '~/data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Footer from '~/components/session/Footer.vue'
+import { profileFixture } from '../content'
 import { en, fill } from '../messages'
 import { missingClasses } from '../missing-classes'
 import { roleOf } from '../text-role'
 
-/**
- * A Profile the real `app/data/profile.ts` cannot supply, so a Footer that
- * printed a name or links of its own could not go green.
- */
-function profile(overrides: Partial<Profile> = {}): Profile {
-  return {
-    name: 'Wilhelmina Ashgrove',
-    headline: 'Systems plumber',
-    tagline: 'Unblocks the pipes nobody else will crawl into.',
-    location: 'Reykjavík',
-    intro: 'Works with teams whose build takes longer than their standup.',
-    email: 'wilhelmina@example.test',
-    availability: { open: false, label: 'Booked until spring' },
-    links: {
-      github: 'https://example.test/gh-wilhelmina',
-      linkedin: 'https://example.test/li-wilhelmina',
-      repo: 'https://example.test/the-repo',
-    },
-    stack: ['fortran', 'cobol'],
-    background: ['Learned plumbing from a lighthouse keeper.'],
-    skills: ['soldering'],
-    education: {
-      degree: 'Licence in Hydraulics',
-      faculty: 'Faculty of Water',
-      institution: 'University of Reykjavík',
-      year: '1991',
-    },
-    ...overrides,
-  }
-}
-
 function mount(overrides: Partial<Profile> = {}, year = '2031') {
   return mountSuspended(Footer, {
     props: {
-      profile: profile(overrides),
+      profile: profileFixture(overrides),
       year,
     },
   })
@@ -71,7 +41,13 @@ describe('session footer', () => {
   })
 
   it('links to both profiles it is handed, and not to the repo', async () => {
-    const component = await mount()
+    const component = await mount({
+      links: {
+        github: 'https://example.test/gh-wilhelmina',
+        linkedin: 'https://example.test/li-wilhelmina',
+        repo: 'https://example.test/the-repo',
+      },
+    })
 
     expect(component.findAll('a').map(link => link.attributes('href'))).toEqual([
       'https://example.test/gh-wilhelmina',
@@ -98,8 +74,8 @@ describe('session footer', () => {
     vi.setSystemTime(new Date('2033-06-01T00:00:00Z'))
 
     expect([
-      (await mount({}, '2031')).text(),
-      (await mount({}, '2032')).text(),
+      (await mount({ name: 'Wilhelmina Ashgrove' }, '2031')).text(),
+      (await mount({ name: 'Wilhelmina Ashgrove' }, '2032')).text(),
     ]).toEqual([
       expect.stringContaining(fill(en.footer.copyright, { year: '2031', name: 'Wilhelmina Ashgrove' })),
       expect.stringContaining(fill(en.footer.copyright, { year: '2032', name: 'Wilhelmina Ashgrove' })),
@@ -107,7 +83,7 @@ describe('session footer', () => {
   })
 
   it('prints the year in the digits it is handed', async () => {
-    expect((await mount({}, '٢٠٢٦')).text()).toContain(fill(en.footer.copyright, { year: '٢٠٢٦', name: 'Wilhelmina Ashgrove' }))
+    expect((await mount({ name: 'Wilhelmina Ashgrove' }, '٢٠٢٦')).text()).toContain(fill(en.footer.copyright, { year: '٢٠٢٦', name: 'Wilhelmina Ashgrove' }))
   })
 
   it('prints nothing but the Profile it is handed', async () => {
