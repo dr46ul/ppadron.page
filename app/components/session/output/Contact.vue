@@ -12,8 +12,6 @@ import type { EnquiryDraft, EnquiryFailures, EnquiryField, EnquiryRule, EnquiryS
 import { FIELDS, LIMITS, MESSAGE_MIN } from '#shared/enquiry'
 
 const props = defineProps<{
-  /** The draft `useEnquiry` owns. Reported back whole, never written through. */
-  modelValue: EnquiryDraft
   state: EnquiryState
   /** The rules the draft breaks, which `useEnquiry` also refuses to send over. */
   failures: EnquiryFailures
@@ -22,9 +20,10 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'update:modelValue': [draft: EnquiryDraft]
-  'submit': []
+  submit: []
 }>()
+
+const draft = defineModel<EnquiryDraft>({ required: true })
 
 /**
  * A keystroke reports a whole new draft rather than writing into the one it
@@ -33,11 +32,11 @@ const emit = defineEmits<{
  */
 function field(key: EnquiryField) {
   return computed({
-    get: () => props.modelValue[key],
+    get: () => draft.value[key],
     set: (typed: string) => {
-      const draft: EnquiryDraft = { ...props.modelValue }
-      draft[key] = typed
-      emit('update:modelValue', draft)
+      const next: EnquiryDraft = { ...draft.value }
+      next[key] = typed
+      draft.value = next
     },
   })
 }
