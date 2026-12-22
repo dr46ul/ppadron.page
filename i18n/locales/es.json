@@ -42,7 +42,9 @@
     "sentNotice": "Enviado. Ya está en mi bandeja de entrada y responderé a la dirección que me has dado."
   },
   "error": {
-    "home": "Volver al inicio"
+    "broken": "algo ha fallado aquí, es cosa nuestra",
+    "home": "Volver al inicio",
+    "missing": "esa página no existe"
   },
   "experience": {
     "ndaNote": "El trabajo freelance para clientes está bajo NDA, así que no hay galería de proyectos. Este es el trabajo en sí."

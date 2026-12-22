@@ -73,3 +73,8 @@ availability rather than the banner and the prompt bar spelling it two ways.
 the Profile's to choose, so a closed availability can say what it likes. The
 machine's own name (`ppadron.page`, `ttys002`, the `Last login` stamp) is
 interface copy: it belongs to the site, not to the Profile.
+
+**The error page reads Content as well.** _Amended:_ `app/error.vue` prints the
+banner's name and headline, and Nuxt mounts it in place of the app, so there is
+no `Terminal` above it to hand them down. It calls `contentFor` itself, for the
+Locale in the address, and has no session.

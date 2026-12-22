@@ -198,6 +198,31 @@ describe('the Spanish page', () => {
   })
 })
 
+// The server renders the error page at an address of its own, `/__nuxt_error`,
+// so only here can the page print the wrong one.
+describe('a missing address under /es', () => {
+  it('prints the address asked for, in Spanish', async () => {
+    const response = await fetch('/es/portfolio', {
+      headers: { accept: 'text/html' },
+    })
+    const page = parse(await response.text())
+
+    expect({
+      status: response.status,
+      lang: page.documentElement.lang,
+      title: page.title,
+      address: page.querySelector('[data-echo]')?.textContent,
+      says: page.querySelector('h1')?.textContent?.trim(),
+    }).toEqual({
+      status: 404,
+      lang: 'es',
+      title: `404 — ${esProfile.name}`,
+      address: 'cd /es/portfolio',
+      says: `404: ${es.error.missing}`,
+    })
+  })
+})
+
 describe('the build', () => {
   it('prerenders each Locale\'s page to a static file, per ADR-0008', () => {
     const output = useTestContext().nuxt!.options.nitro.output!.dir!
