@@ -50,12 +50,14 @@ config carries a `pnpm/yaml-enforce-settings` rule that writes settings into
 `pnpm-workspace.yaml`, one of which — `trustPolicy: no-downgrade` — rejected this
 lockfile and broke `pnpm install --frozen-lockfile` outright, locally and in CI,
 when it arrived through `eslint --fix`. The two entries it flagged,
-`chokidar@4.0.3` and `semver@6.3.1`, are the last versions of their major lines
+`chokidar@4.0.3` and `semver@6.3.1`, were the last versions of their major lines
 and carry no npm attestation, which the policy reads as a downgrade. The rule
 has no way to opt out of one setting, so it is off. Supply-chain enforcement is
 worth having; it is a deliberate change with a lockfile audit behind it, not a
 side effect of `eslint --fix`. That audit has since been done: the policy is set
 by hand in `pnpm-workspace.yaml`, with exactly those two versions excluded.
+`semver@6.3.2` has since shipped with an attestation, so only `chokidar@4.0.3`
+still is.
 `shellEmulator`, which arrived the same way as the policy, was kept on its own
 merits.
 
