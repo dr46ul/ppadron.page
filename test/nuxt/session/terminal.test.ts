@@ -956,7 +956,6 @@ describe('terminal', () => {
     afterEach(() => {
       delete html.dataset.theme
       localStorage.clear()
-      clearNuxtState('scheme')
       clearNuxtState('theme')
       vi.unstubAllGlobals()
     })

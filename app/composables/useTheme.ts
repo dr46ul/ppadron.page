@@ -2,53 +2,44 @@ import type { Scheme, ThemeChoice } from '#shared/theme'
 import { SCHEMES, THEME_STORAGE_KEY, THEMES } from '#shared/theme'
 
 /**
- * Which of the two themes the Session is printed in, what the Visitor chose to
- * get there, and the one way to change it. The head script paints a saved
- * choice before Vue exists, so the page already shows the right theme; this
- * only has to learn which one that was, once the page is mounted, and to apply
- * a new choice.
- *
- * See docs/adr/0011-a-terminal-and-a-teletype.md.
+ * What the Visitor chose to have the Session printed in, and the one way to
+ * change it. The head script has already painted a saved choice, so mounting
+ * only learns which one it was. See docs/adr/0011-a-terminal-and-a-teletype.md.
  */
 export function useTheme() {
-  // Dark is a guess the prerendered HTML has to make; `resolve` corrects it on
-  // mount, and the stylesheet has already painted the right theme regardless.
-  const scheme = useState<Scheme>('scheme', () => 'dark')
   const choice = useState<ThemeChoice>('theme', () => 'system')
 
-  function resolve() {
-    const applied = html().dataset.theme
-    const chosen = SCHEMES.find(candidate => THEMES[candidate] === applied)
-
-    choice.value = chosen ?? 'system'
-    scheme.value = chosen ?? systemScheme()
-  }
+  // Not before mount: the prerendered HTML cannot know the choice, and
+  // hydration has to match it.
+  onMounted(() => {
+    choice.value = chosenOnPage() ?? 'system'
+  })
 
   function set(next: ThemeChoice) {
     choice.value = next
 
     if (next === 'system') {
-      scheme.value = systemScheme()
       delete html().dataset.theme
       forget()
       return
     }
 
-    scheme.value = next
     html().dataset.theme = THEMES[next]
     keep(next)
   }
 
+  // Asked of the page each time: a remembered scheme goes stale when the
+  // system changes under an open page.
   function toggle() {
-    set(scheme.value === 'dark'
+    const showing = chosenOnPage() ?? systemScheme()
+
+    set(showing === 'dark'
       ? 'light'
       : 'dark')
   }
 
   return {
-    scheme: readonly(scheme),
     choice: readonly(choice),
-    resolve,
     set,
     toggle,
   }
@@ -56,6 +47,10 @@ export function useTheme() {
 
 function html() {
   return document.documentElement
+}
+
+function chosenOnPage(): Scheme | undefined {
+  return SCHEMES.find(scheme => THEMES[scheme] === html().dataset.theme)
 }
 
 function systemScheme(): Scheme {

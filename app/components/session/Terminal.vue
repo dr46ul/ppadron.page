@@ -62,7 +62,6 @@ const tty = 'ttys002'
 const promptBar = useTemplateRef('promptBar')
 
 const theme = useTheme()
-onMounted(theme.resolve)
 
 const themeChoice = computed({
   get: () => theme.choice.value,

@@ -1,136 +1,112 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useTheme } from '~/composables/useTheme'
+import { hosted } from './hosted'
 
 const html = document.documentElement
 
 function systemPrefers(scheme: 'dark' | 'light') {
-  const matchMedia = vi.fn((query: string) => ({
+  vi.stubGlobal('matchMedia', (query: string) => ({
     matches: query === `(prefers-color-scheme: ${scheme})`,
   }))
-  vi.stubGlobal('matchMedia', matchMedia)
 }
 
 describe('useTheme', () => {
   afterEach(() => {
+    vi.unstubAllGlobals()
     delete html.dataset.theme
     localStorage.clear()
-    clearNuxtState('scheme')
-    vi.unstubAllGlobals()
-    vi.restoreAllMocks()
+    clearNuxtState('theme')
   })
 
-  describe('resolving what the page was painted in', () => {
-    it('takes a choice the head script already applied over the system', () => {
+  describe('learning what the page was painted in', () => {
+    it('reads a choice the head script applied as that choice', () => {
       systemPrefers('dark')
       html.dataset.theme = 'teletype'
-      const theme = useTheme()
+      const theme = hosted(useTheme)
 
-      theme.resolve()
-
-      expect(theme.scheme.value).toBe('light')
+      expect(theme.choice.value).toBe('light')
     })
 
-    it('follows a light system when nothing was chosen', () => {
-      systemPrefers('light')
-      const theme = useTheme()
+    it('reads a page painted by the stylesheet alone as following the system', () => {
+      const earlier = hosted(useTheme)
+      earlier.set('dark')
+      delete html.dataset.theme
 
-      theme.resolve()
+      const theme = hosted(useTheme)
 
-      expect(theme.scheme.value).toBe('light')
+      expect(theme.choice.value).toBe('system')
     })
 
-    it('follows a dark system when nothing was chosen', () => {
-      systemPrefers('dark')
-      const theme = useTheme()
+    it('reads an attribute that is not one of the themes as following the system', () => {
+      html.dataset.theme = 'dracula'
+      const theme = hosted(useTheme)
 
-      theme.resolve()
-
-      expect(theme.scheme.value).toBe('dark')
+      expect(theme.choice.value).toBe('system')
     })
 
     it('leaves the attribute off when following the system', () => {
       systemPrefers('light')
 
-      useTheme().resolve()
+      hosted(useTheme)
 
       expect(html.dataset.theme).toBeUndefined()
-    })
-
-    it('ignores an attribute that is not one of the themes', () => {
-      systemPrefers('dark')
-      html.dataset.theme = 'dracula'
-      const theme = useTheme()
-
-      theme.resolve()
-
-      expect(theme.scheme.value).toBe('dark')
     })
   })
 
   describe('choosing', () => {
-    it('repaints the page in the chosen theme', () => {
-      useTheme().set('light')
+    it.each([
+      { choice: 'light', painted: 'teletype' },
+      { choice: 'dark', painted: 'terminal' },
+    ] as const)('repaints the page in $choice', ({ choice, painted }) => {
+      const theme = hosted(useTheme)
 
-      expect(html.dataset.theme).toBe('teletype')
+      theme.set(choice)
+
+      expect(html.dataset.theme).toBe(painted)
     })
 
     it('keeps the choice for the next visit', () => {
-      useTheme().set('light')
+      const theme = hosted(useTheme)
+
+      theme.set('light')
 
       expect(localStorage.getItem('theme')).toBe('teletype')
     })
 
-    it('reports the choice', () => {
-      const theme = useTheme()
+    it.each(['light', 'dark', 'system'] as const)('reports %s once it is chosen', (choice) => {
+      const theme = hosted(useTheme)
 
-      theme.set('light')
+      theme.set(choice)
 
-      expect(theme.scheme.value).toBe('light')
+      expect(theme.choice.value).toBe(choice)
     })
 
     it('is one state, whoever asks for it', () => {
-      useTheme().set('light')
+      const one = hosted(useTheme)
+      const other = hosted(useTheme)
 
-      expect(useTheme().scheme.value).toBe('light')
+      one.set('light')
+
+      expect(other.choice.value).toBe('light')
     })
 
     it('still repaints when storage refuses the write', () => {
+      const theme = hosted(useTheme)
       vi.stubGlobal('localStorage', {
-        clear: () => {},
         setItem: () => {
           throw new DOMException('full', 'QuotaExceededError')
         },
       })
 
-      useTheme().set('light')
-
-      expect(html.dataset.theme).toBe('teletype')
-    })
-
-    it('toggles from dark to light', () => {
-      const theme = useTheme()
-      theme.set('dark')
-
-      theme.toggle()
-
-      expect({ scheme: theme.scheme.value, theme: html.dataset.theme })
-        .toEqual({ scheme: 'light', theme: 'teletype' })
-    })
-
-    it('toggles from light to dark', () => {
-      const theme = useTheme()
       theme.set('light')
 
-      theme.toggle()
-
-      expect({ scheme: theme.scheme.value, theme: html.dataset.theme })
-        .toEqual({ scheme: 'dark', theme: 'terminal' })
+      expect(html.dataset.theme).toBe('teletype')
     })
   })
 
   describe('following the system', () => {
     it('hands the page back to the stylesheet\'s own query', () => {
-      const theme = useTheme()
+      const theme = hosted(useTheme)
       theme.set('light')
 
       theme.set('system')
@@ -139,7 +115,7 @@ describe('useTheme', () => {
     })
 
     it('forgets the theme kept for the next visit', () => {
-      const theme = useTheme()
+      const theme = hosted(useTheme)
       theme.set('light')
 
       theme.set('system')
@@ -148,10 +124,9 @@ describe('useTheme', () => {
     })
 
     it('still hands the page back when storage refuses the removal', () => {
-      const theme = useTheme()
+      const theme = hosted(useTheme)
       theme.set('light')
       vi.stubGlobal('localStorage', {
-        clear: () => {},
         removeItem: () => {
           throw new DOMException('denied', 'SecurityError')
         },
@@ -161,59 +136,57 @@ describe('useTheme', () => {
 
       expect(html.dataset.theme).toBeUndefined()
     })
+  })
 
-    it('reports the theme the system shows', () => {
-      systemPrefers('light')
-      const theme = useTheme()
-      theme.set('dark')
+  describe('toggling', () => {
+    it.each([
+      { from: 'dark', kept: 'teletype', choice: 'light' },
+      { from: 'light', kept: 'terminal', choice: 'dark' },
+    ] as const)('switches from a chosen $from and keeps $choice', ({ from, kept, choice }) => {
+      const theme = hosted(useTheme)
+      theme.set(from)
 
-      theme.set('system')
+      theme.toggle()
 
-      expect(theme.scheme.value).toBe('light')
+      expect({
+        painted: html.dataset.theme,
+        kept: localStorage.getItem('theme'),
+        choice: theme.choice.value,
+      }).toEqual({ painted: kept, kept, choice })
     })
 
-    it('toggles away from the theme the system shows', () => {
+    it.each([
+      { before: 'dark', after: 'light', painted: 'terminal' },
+      { before: 'light', after: 'dark', painted: 'teletype' },
+    ] as const)('switches away from $after when the system changed from $before after mount', ({ before, after, painted }) => {
+      systemPrefers(before)
+      const theme = hosted(useTheme)
+      systemPrefers(after)
+
+      theme.toggle()
+
+      expect(html.dataset.theme).toBe(painted)
+    })
+
+    it('switches away from the system after going back to it', () => {
       systemPrefers('light')
-      const theme = useTheme()
+      const theme = hosted(useTheme)
+      theme.set('dark')
       theme.set('system')
 
       theme.toggle()
 
-      expect(theme.scheme.value).toBe('dark')
-    })
-  })
-
-  describe('what was chosen', () => {
-    afterEach(() => clearNuxtState('theme'))
-
-    it.each(['light', 'dark', 'system'] as const)('reports %s once it is chosen', (choice) => {
-      systemPrefers('dark')
-      const theme = useTheme()
-
-      theme.set(choice)
-
-      expect(theme.choice.value).toBe(choice)
+      expect(html.dataset.theme).toBe('terminal')
     })
 
-    it('reads a choice the head script applied as that choice', () => {
-      systemPrefers('dark')
-      html.dataset.theme = 'teletype'
-      const theme = useTheme()
-
-      theme.resolve()
-
-      expect(theme.choice.value).toBe('light')
-    })
-
-    it('reads a page painted by the stylesheet alone as following the system', () => {
+    it('switches away from the system when the attribute is not one of the themes', () => {
       systemPrefers('light')
-      const theme = useTheme()
-      theme.set('dark')
-      delete html.dataset.theme
+      html.dataset.theme = 'dracula'
+      const theme = hosted(useTheme)
 
-      theme.resolve()
+      theme.toggle()
 
-      expect(theme.choice.value).toBe('system')
+      expect(html.dataset.theme).toBe('terminal')
     })
   })
 })
