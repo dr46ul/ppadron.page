@@ -132,39 +132,33 @@ function focusPrompt(event: MouseEvent) {
     <main class="session-gutter flex-1 py-10">
       <!-- A session opens with a login banner, not a header. `clear` leaves it:
            it says who this is, which an emptied page would otherwise not. -->
-      <div
-        data-banner
-        class="border-base-300 mb-[4.5rem] flex flex-col items-start gap-4 border-b pb-6 sm:flex-row sm:items-center"
-      >
-        <SiteMark class="size-14 shrink-0 sm:size-20" />
-        <div class="min-w-0">
-          <p class="text-subtle">
-            {{ $t('banner.lastLogin', { date: lastLogin, tty }) }}
-          </p>
-          <!-- One line: Vue drops whitespace that holds a line break between
-               two elements, and the space before the byline would go with it. -->
-          <p class="mt-3">
-            <span class="font-semibold">ppadron.page</span> <span class="text-subtle">{{ $t('banner.byline', { name: profile.name, headline: profile.headline }) }}</span>
-          </p>
-          <!-- Whether Pavel is open is the Profile's to say, and so is how it is
-               worded; `open` decides only whether the line is accented. -->
-          <p class="mt-1">
-            <span
-              data-availability
-              :class="
-                profile.availability.open ? 'text-accent' : 'text-subtle'
-              "
-            >{{ profile.availability.label }}</span>
-            <!-- The label is the Profile's, and may or may not end in a full
-               stop, so the separator is this component's to supply. -->
-            <span class="text-subtle">
-              · {{ entries.length > 0
-                ? $t('banner.printed')
-                : $t('banner.empty') }}
-            </span>
-          </p>
-        </div>
-      </div>
+      <SessionBanner>
+        <p class="text-subtle">
+          {{ $t('banner.lastLogin', { date: lastLogin, tty }) }}
+        </p>
+        <!-- One line: Vue drops whitespace that holds a line break between
+             two elements, and the space before the byline would go with it. -->
+        <p class="mt-3">
+          <span class="font-semibold">ppadron.page</span> <span class="text-subtle">{{ $t('banner.byline', { name: profile.name, headline: profile.headline }) }}</span>
+        </p>
+        <!-- Whether Pavel is open is the Profile's to say, and so is how it is
+             worded; `open` decides only whether the line is accented. -->
+        <p class="mt-1">
+          <span
+            data-availability
+            :class="
+              profile.availability.open ? 'text-accent' : 'text-subtle'
+            "
+          >{{ profile.availability.label }}</span>
+          <!-- The label is the Profile's, and may or may not end in a full
+             stop, so the separator is this component's to supply. -->
+          <span class="text-subtle">
+            · {{ entries.length > 0
+              ? $t('banner.printed')
+              : $t('banner.empty') }}
+          </span>
+        </p>
+      </SessionBanner>
 
       <!-- Plain text in reading order rather than a live region: `clear` is
            the Visitor's own action and focus stays on the prompt. -->
@@ -192,20 +186,13 @@ function focusPrompt(event: MouseEvent) {
           :data-entry="entry.id"
           class="mb-[4.5rem] scroll-mt-10 last:mb-0"
         >
-          <!-- Ruled across like a section header, because on a page read top
-               to bottom that is what each command is. -->
-          <div class="flex items-baseline gap-3">
-            <p class="flex gap-2">
-              <span aria-hidden="true" class="text-accent select-none">$</span>
-              <span class="font-medium">{{ entry.cmd }}</span>
-            </p>
-            <span aria-hidden="true" class="bg-base-300 h-px min-w-6 flex-1 self-center max-sm:hidden" />
+          <SessionEcho :cmd="entry.cmd">
             <span
               v-if="labelOf(entry.output)"
               data-entry-label
               class="text-subtle text-meta whitespace-nowrap max-sm:hidden"
             >{{ labelOf(entry.output) }}</span>
-          </div>
+          </SessionEcho>
 
           <!-- The beat between the command and its output. -->
           <p v-if="entry.output === null" class="mt-5">
