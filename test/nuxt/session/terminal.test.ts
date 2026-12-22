@@ -18,7 +18,7 @@ let data = dataFixture()
 // The factory is hoisted above `data`, which is safe because the substitute
 // reads it only once a Terminal asks for its Content.
 vi.mock('~/utils/content', () => ({
-  contentFor: (code: string): Content => ({
+  contentFor: (code: Content['code']): Content => ({
     code,
     ...(code === 'es'
       ? data.spanish

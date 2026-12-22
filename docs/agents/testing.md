@@ -33,7 +33,8 @@ first commit of a change is the test that describes the new behaviour.
 ## What covered means
 
 `pnpm test` (and CI) enforces 100% lines, functions, statements and branches on
-`app/components/**`, `app/composables/**`, `app/utils/**`, `server/utils/**` and `shared/**`.
+`app/*.vue`, `app/components/**`, `app/composables/**`, `app/plugins/**`,
+`app/utils/**`, `server/utils/**` and `shared/**`.
 A new uncovered branch fails the run: cover it (see "A `.vue` file's template
 must name what it uses as a script binding" below).
 
@@ -47,6 +48,11 @@ it decides lives in a module there that a `test/unit` test imports directly.
 `shared/` holds what the client applies too, such as the Enquiry schema,
 and is imported explicitly as `#shared/<name>` rather than auto-imported.
 `server/api/contact.post.ts` is the worked example.
+
+**`app/pages/**` is outside it too, so a page holds no logic either.** Nuxt
+compiles `definePageMeta(…)` to `false && {…}`, whose second half never runs, so
+every page that calls it reports a branch no test can cover. A page names its
+meta and renders one component; what it decides lives in that component.
 
 What the e2e project adds for a route is the one thing only it can prove: that
 the path is served at all. `ssr.test.ts` posts a body that is not an Enquiry and

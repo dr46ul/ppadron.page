@@ -20,13 +20,14 @@ export default defineConfig({
     // `@nuxt/test-utils` sees the argv flag and turns on client source maps.
     coverage: {
       provider: 'v8',
-      // An allowlist: only these trees are reported, and files under them that
-      // no test loads are still listed (at 0%). app/data, nuxt.config.ts,
-      // .nuxt and the test files never enter the report. `server/api/**` is
-      // outside it deliberately — see docs/agents/testing.md.
+      // An allowlist, and a file under it that no test loads still counts, at
+      // 0%. `server/api/**` and `app/pages/**` are left out deliberately: see
+      // docs/agents/testing.md.
       include: [
+        'app/*.vue',
         'app/components/**',
         'app/composables/**',
+        'app/plugins/**',
         'app/utils/**',
         'server/utils/**',
         'shared/**',
