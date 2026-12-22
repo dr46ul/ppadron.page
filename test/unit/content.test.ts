@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { recommendations } from '../../app/data/recommendations'
-import { roleTechnology } from '../../app/data/technology'
-import { contents, written } from '../../app/utils/content'
+import { recommendations } from '#data/recommendations'
+import { roleTechnology } from '#data/technology'
+import { contents, written } from '~/utils/content'
 
 /**
  * The real Content. Every other test mocks it or reads a value back from it, and

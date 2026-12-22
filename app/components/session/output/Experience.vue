@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Role } from '~/data/experience'
+import type { Role } from '#data/experience'
 
 defineProps<{ roles: Role[] }>()
 

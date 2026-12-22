@@ -1,10 +1,10 @@
-import type { Profile } from '~/data/profile'
+import type { Profile } from '#data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
+import { profileFixture } from '~~/test/nuxt/content'
+import { en } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
 import Background from '~/components/session/output/Background.vue'
-import { profileFixture } from '../../content'
-import { en } from '../../messages'
-import { roleOf } from '../../text-role'
 
 const education = {
   degree: 'Licence in Hydraulics',

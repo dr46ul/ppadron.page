@@ -1,6 +1,6 @@
-import type { Git } from '../../.claude/hooks/guard-git'
+import type { Git } from '~~/.claude/hooks/guard-git'
 import { describe, expect, it } from 'vitest'
-import { judge } from '../../.claude/hooks/guard-git'
+import { judge } from '~~/.claude/hooks/guard-git'
 
 const ROOT = '/repo'
 

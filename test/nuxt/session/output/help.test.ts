@@ -1,9 +1,9 @@
 import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
+import { byLocale, en, fill, inEachLocale, markElements } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
 import Help from '~/components/session/output/Help.vue'
-import { byLocale, en, fill, inEachLocale, markElements } from '../../messages'
-import { roleOf } from '../../text-role'
 
 function command(overrides: Partial<SessionCommand> = {}): SessionCommand {
   return {

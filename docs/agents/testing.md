@@ -192,7 +192,7 @@ here just buys a slower copy. Prefer a field carrying real copy over a
 Two mechanics this depends on:
 
 - **Read the expected value from the data module; never spell it out.** Import
-  `../../app/data/profile` and assert on `profile.headline`, so replacing a
+  `#data/profile` and assert on `profile.headline`, so replacing a
   placeholder does not touch the test.
 - **Parse the HTML, don't regex it.** `happy-dom` is a devDependency and
   `test/e2e` is a `node` project, so the fetched string is parsed as a document
@@ -234,17 +234,18 @@ same file.** They need different environments. This is why `test/nuxt` and
 `test/e2e` are separate directories rather than one `test/` folder.
 
 **Only `test/nuxt/` is in the Nuxt TypeScript context.** Nuxt includes
-`test/nuxt/**` automatically, which is what makes `~/`, `#imports` and
-auto-imports resolve there. Tests elsewhere must import from real paths. If a
-new directory needs the Nuxt context, add it under `typescript.tsConfig.include`
-in `nuxt.config.ts`.
+`test/nuxt/**` automatically, which is what makes `#imports` and auto-imports
+resolve there. Tests elsewhere import everything they use by name. If a new
+directory needs the Nuxt context, add it under `typescript.tsConfig.include` in
+`nuxt.config.ts`.
 
 **`test/unit` and `test/e2e` are type-checked in Nuxt's node project.** Nuxt
 generates no project for them, so `nuxt.config.ts` adds both to
-`typescript.nodeTsConfig.include`, along with the `#shared` alias that the
-`server/utils` they import reach for. That project has no auto-imports, which
-is the rule above enforced by the compiler. A new test directory goes in the
-same list, or `pnpm typecheck` never sees it.
+`typescript.nodeTsConfig.include`, along with the `~/`, `~~/`, `#data/` and
+`#shared/` aliases. `vitest.config.ts` lists the same aliases for the run, so a
+new one goes in both. That project has no auto-imports, which is the rule above
+enforced by the compiler. A new test directory goes in the same list, or
+`pnpm typecheck` never sees it.
 
 **Unit tests must not reach for Nuxt features.** If a test in `test/unit` needs
 an auto-import or a composable, it belongs in `test/nuxt` instead.

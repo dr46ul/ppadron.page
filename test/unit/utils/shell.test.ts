@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { commands, complete, interpret } from '../../../app/utils/shell'
+import { commands, complete, interpret } from '~/utils/shell'
 
 /** Names the real Content and Locales do not have: the shell only knows what it is handed. */
 const roleSlugs = ['kiln-and-ash', 'kelp-and-tar']

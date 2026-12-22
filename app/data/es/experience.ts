@@ -1,4 +1,4 @@
-import type { RoleProse } from '../experience'
+import type { RoleProse } from '#data/experience'
 
 /**
  * A job title stays in English, as LinkedIn has it, so a recruiter's search

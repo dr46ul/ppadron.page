@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Recommendation } from '~/data/recommendations'
+import type { Recommendation } from '#data/recommendations'
 // Imported rather than auto-imported: used in the template, the auto-import
 // compiles to two branches no test can reach, and coverage counts them.
 import { wordCount } from '~/utils/recommendation'

@@ -1,11 +1,11 @@
-import type { Role } from '~/data/experience'
+import type { Role } from '#data/experience'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { roleFixture } from '~~/test/nuxt/content'
+import { byLocale, en, es, fill, inEachLocale } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
+import { visitFrom } from '~~/test/nuxt/visit-from'
 import RoleDetail from '~/components/session/output/RoleDetail.vue'
-import { roleFixture } from '../../content'
-import { byLocale, en, es, fill, inEachLocale } from '../../messages'
-import { roleOf } from '../../text-role'
-import { visitFrom } from '../../visit-from'
 
 function mount(overrides: Partial<Role> = {}) {
   return mountSuspended(RoleDetail, {

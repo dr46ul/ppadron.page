@@ -1,6 +1,6 @@
-import type { Enquiry } from '../../../shared/enquiry'
+import type { Enquiry } from '#shared/enquiry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { sendEnquiry } from '../../../server/utils/send-enquiry'
+import { sendEnquiry } from '~~/server/utils/send-enquiry'
 
 const enquiry: Enquiry = {
   name: 'Dana Whitfield',

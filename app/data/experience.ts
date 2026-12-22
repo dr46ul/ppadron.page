@@ -1,3 +1,5 @@
+import type { RoleSlug } from './technology'
+
 /**
  * Experience is the site's only proof surface — see
  * docs/adr/0001-experience-is-the-only-proof-surface.md.
@@ -38,7 +40,8 @@ export interface Role {
  * What a Locale writes for a Role: everything but the technology names, which
  * are the same in every Locale and live in `technology.ts`.
  */
-export interface RoleProse extends Omit<Role, 'stack' | 'history'> {
+export interface RoleProse extends Omit<Role, 'slug' | 'stack' | 'history'> {
+  slug: RoleSlug
   history?: {
     name: string
     phases: Omit<RolePhase, 'tech'>[]

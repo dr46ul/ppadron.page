@@ -1,6 +1,6 @@
-import type { MonthDate } from '../../../app/data/experience'
+import type { MonthDate } from '#data/experience'
 import { describe, expect, it } from 'vitest'
-import { monthInstant } from '../../../app/utils/month'
+import { monthInstant } from '~/utils/month'
 
 describe('monthInstant', () => {
   it('is the first instant of the month in UTC', () => {

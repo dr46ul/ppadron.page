@@ -4,7 +4,7 @@
  * which is why the source link is given this much room rather than being
  * buried in a row of social icons.
  */
-import type { Profile } from '~/data/profile'
+import type { Profile } from '#data/profile'
 
 const props = defineProps<{ profile: Profile }>()
 

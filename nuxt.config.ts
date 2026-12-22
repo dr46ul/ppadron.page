@@ -1,8 +1,13 @@
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { themeScript } from './shared/theme'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+
+  alias: {
+    '#data': fileURLToPath(new URL('app/data', import.meta.url)),
+  },
 
   devtools: {
     enabled: true,
@@ -114,16 +119,17 @@ export default defineNuxtConfig({
     ],
   },
 
-  // Nuxt's generated projects reach `test/nuxt/` and no other test directory,
-  // so without this `nuxt typecheck` never sees the unit or e2e tests. The node
+  // Without this `nuxt typecheck` never sees the unit or e2e tests. The node
   // project, because neither may lean on auto-imports (docs/agents/testing.md).
-  // It has no `#shared` alias of its own, and the `server/utils` the unit tests
-  // import reach for one.
+  // `vitest.config.ts` repeats these aliases for when the tests run.
   typescript: {
     nodeTsConfig: {
       include: ['../test/unit/**/*', '../test/e2e/**/*'],
       compilerOptions: {
         paths: {
+          '~/*': ['../app/*'],
+          '~~/*': ['../*'],
+          '#data/*': ['../app/data/*'],
           '#shared': ['../shared'],
           '#shared/*': ['../shared/*'],
         },

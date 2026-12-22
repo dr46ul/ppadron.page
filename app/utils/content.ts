@@ -1,12 +1,13 @@
-import type { Role } from '../data/experience'
-import type { Profile } from '../data/profile'
-import type { Recommendation } from '../data/recommendations'
-import { roles as enRoles } from '../data/en/experience'
-import { profile as enProfile } from '../data/en/profile'
-import { roles as esRoles } from '../data/es/experience'
-import { profile as esProfile } from '../data/es/profile'
-import { recommendations } from '../data/recommendations'
-import { profileTechnology, roleTechnology } from '../data/technology'
+import type { Role, RoleProse } from '#data/experience'
+import type { Profile } from '#data/profile'
+import type { Recommendation } from '#data/recommendations'
+import type { RoleTechnology } from '#data/technology'
+import { roles as enRoles } from '#data/en/experience'
+import { profile as enProfile } from '#data/en/profile'
+import { roles as esRoles } from '#data/es/experience'
+import { profile as esProfile } from '#data/es/profile'
+import { recommendations } from '#data/recommendations'
+import { profileTechnology, roleTechnology } from '#data/technology'
 
 /** What the site says about Pavel, in one Locale. */
 export interface Content {
@@ -31,8 +32,7 @@ export function written() {
 
 /**
  * Each Locale's prose, joined with the technology names and Recommendations
- * they all share. A Role the technology table lacks, or lists with another
- * shape, fails `test/unit/content.test.ts`.
+ * they all share.
  */
 export function contents(): Content[] {
   return written().map(({ code, profile, roles }) => ({
@@ -41,23 +41,32 @@ export function contents(): Content[] {
       ...profile,
       ...profileTechnology,
     } satisfies Profile,
-    roles: roles.map((role): Role => {
-      const technology = roleTechnology[role.slug]!
-
-      return {
-        ...role,
-        stack: technology.stack,
-        history: role.history?.map((project, projectIndex) => ({
-          name: project.name,
-          phases: project.phases.map((phase, phaseIndex) => ({
-            name: phase.name,
-            tech: technology.history![projectIndex]![phaseIndex]!,
-          })),
-        })),
-      }
-    }),
+    roles: roles.map(role => joinTechnology(role, roleTechnology[role.slug])),
     recommendations,
   }))
+}
+
+/**
+ * Technology that no phase claims is dropped here without an error, and fails
+ * `test/unit/content.test.ts`.
+ *
+ * @example joinTechnology(role, { stack: [] }) // throws 'rogue-fitness: no technology for "Kiln", "Phase 1"'
+ */
+export function joinTechnology(role: RoleProse, { stack, history }: RoleTechnology): Role {
+  return {
+    ...role,
+    stack,
+    history: role.history?.map((project, projectIndex) => ({
+      name: project.name,
+      phases: project.phases.map((phase, phaseIndex) => {
+        const tech = history?.[projectIndex]?.[phaseIndex]
+        if (!tech)
+          throw new Error(`${role.slug}: no technology for "${project.name}", "${phase.name}"`)
+
+        return { name: phase.name, tech }
+      }),
+    })),
+  }
 }
 
 /**

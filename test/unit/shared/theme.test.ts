@@ -1,6 +1,6 @@
 import { runInNewContext } from 'node:vm'
 import { describe, expect, it } from 'vitest'
-import { themeScript } from '../../../shared/theme'
+import { themeScript } from '#shared/theme'
 
 /**
  * The script runs in the browser's `<head>`, before anything else on the page,

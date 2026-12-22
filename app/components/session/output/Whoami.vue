@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Profile } from '~/data/profile'
+import type { Profile } from '#data/profile'
 
 defineProps<{
   profile: Profile

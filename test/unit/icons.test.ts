@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 // a plain object behind it, so the identity function reads it outside Nuxt.
 vi.hoisted(() => vi.stubGlobal('defineNuxtConfig', (config: unknown) => config))
 
-const { default: config } = await import('../../nuxt.config')
+const { default: config } = await import('~~/nuxt.config')
 
 /** Every icon the head links, as the config hands it to every page. */
 function icons() {

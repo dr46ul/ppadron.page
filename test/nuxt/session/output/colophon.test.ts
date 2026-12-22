@@ -1,11 +1,11 @@
-import type { Profile } from '~/data/profile'
+import type { Profile } from '#data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { profileFixture } from '~~/test/nuxt/content'
+import { en } from '~~/test/nuxt/messages'
+import { missingClasses } from '~~/test/nuxt/missing-classes'
+import { roleOf } from '~~/test/nuxt/text-role'
 import Colophon from '~/components/session/output/Colophon.vue'
-import { profileFixture } from '../../content'
-import { en } from '../../messages'
-import { missingClasses } from '../../missing-classes'
-import { roleOf } from '../../text-role'
 
 function mount(overrides: Partial<Profile> = {}) {
   return mountSuspended(Colophon, {

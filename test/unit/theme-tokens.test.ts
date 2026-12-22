@@ -1,7 +1,7 @@
 import type { Srgb } from './contrast'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { THEMES } from '../../shared/theme'
+import { THEMES } from '#shared/theme'
 import { contrast, mixInSrgb, parseOklchToken } from './contrast'
 
 const css = readFileSync('app/assets/css/main.css', 'utf8')

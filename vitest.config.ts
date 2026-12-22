@@ -1,5 +1,15 @@
+import { fileURLToPath } from 'node:url'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vitest/config'
+
+// Nuxt gives its own project these; the unit and e2e projects need them here.
+// `nodeTsConfig` in `nuxt.config.ts` has the same list for the typecheck.
+const alias = {
+  '~~': fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, ''),
+  '~': fileURLToPath(new URL('app', import.meta.url)),
+  '#data': fileURLToPath(new URL('app/data', import.meta.url)),
+  '#shared': fileURLToPath(new URL('shared', import.meta.url)),
+}
 
 export default defineConfig({
   test: {
@@ -30,6 +40,7 @@ export default defineConfig({
     },
     projects: [
       {
+        resolve: { alias },
         test: {
           name: 'unit',
           include: ['test/unit/**/*.{test,spec}.ts'],
@@ -37,6 +48,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: { alias },
         test: {
           name: 'e2e',
           include: ['test/e2e/**/*.{test,spec}.ts'],
