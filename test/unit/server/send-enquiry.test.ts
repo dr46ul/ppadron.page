@@ -1,6 +1,7 @@
 import type { Enquiry } from '#shared/enquiry'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sendEnquiry } from '~~/server/utils/send-enquiry'
+import { neverAnswers, stallsMidReply, useFakeClock } from '~~/test/time-limit'
 
 const enquiry: Enquiry = {
   name: 'Dana Whitfield',
@@ -25,6 +26,11 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
 })
+
+/** What Resend tells a repeated send from a new one by. */
+function keys() {
+  return send.mock.calls.map(([, init]) => init.headers['Idempotency-Key'])
+}
 
 describe('sendEnquiry', () => {
   it('hands the Enquiry to Resend, addressed so a reply reaches the Visitor', async () => {
@@ -82,6 +88,49 @@ describe('sendEnquiry', () => {
 
     await expect(sendEnquiry(enquiry, delivery)).rejects.toThrow(/ECONNREFUSED/)
   })
+
+  it.each([
+    ['never answers', neverAnswers],
+    [
+      'refuses without finishing its reply',
+      stallsMidReply(500),
+    ],
+  ])('gives up after ten seconds on a send that Resend %s', async (_, resend) => {
+    useFakeClock()
+    send.mockImplementation(resend)
+
+    let outcome = 'waiting'
+    sendEnquiry(enquiry, delivery)
+      .catch((error: Error) => outcome = error.message)
+    await vi.advanceTimersByTimeAsync(9_999)
+    const before = outcome
+    await vi.advanceTimersByTimeAsync(1)
+
+    expect([before, outcome]).toEqual(['waiting', 'timed out'])
+  })
+
+  it('sends an unchanged Enquiry under the same key, so a retry is not delivered twice', async () => {
+    await sendEnquiry(enquiry, delivery)
+    await sendEnquiry({ ...enquiry }, delivery)
+
+    const [first, second] = keys()
+
+    expect({ first, repeated: second === first })
+      .toEqual({
+        first: expect.stringMatching(/^[0-9a-f]{64}$/),
+        repeated: true,
+      })
+  })
+
+  it.each(['name', 'email', 'message'])(
+    'sends an Enquiry with an edited %s under a new key',
+    async (field) => {
+      await sendEnquiry(enquiry, delivery)
+      await sendEnquiry({ ...enquiry, [field]: 'edited' }, delivery)
+
+      expect(new Set(keys()).size).toBe(2)
+    },
+  )
 
   it.each(['apiKey', 'to', 'from'])(
     'refuses to send at all with no %s configured',
