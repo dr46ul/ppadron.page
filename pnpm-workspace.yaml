@@ -2,10 +2,9 @@ minimumReleaseAgeExcludePrune: true
 
 trustPolicy: no-downgrade
 trustPolicyExclude:
-  # Both are the last versions of their major lines and were published without
-  # an npm attestation, which the policy reads as a downgrade. See ADR-0006.
+  # The last version of its major line, published without an npm attestation,
+  # which the policy reads as a downgrade. See ADR-0006.
   - chokidar@4.0.3
-  - semver@6.3.1
 
 shellEmulator: true
 trustPolicyExcludePrune: true
