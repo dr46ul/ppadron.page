@@ -1,5 +1,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { profile } from '#data/en/profile'
+import { profile as esProfile } from '#data/es/profile'
 import App from '~/app.vue'
 import ErrorPage from '~/error.vue'
 import { byLocale, en, es, loadSpanish } from './messages'
@@ -179,40 +181,113 @@ describe('errorPage', () => {
     translator.available = true
   })
 
-  async function mountNotFound() {
-    return mountSuspended(ErrorPage, {
+  /** The page as Nuxt mounts it, with the address asked for on the error. */
+  async function mountError(url: string, status = 404) {
+    const component = await mountSuspended(ErrorPage, {
       props: {
-        error: createError({
-          status: 404,
-          statusText: 'Not Found',
-          message: 'Not Found',
-        }),
+        error: Object.assign(createError({ status }), { url }),
       },
     })
+    await new Promise(resolve => setTimeout(resolve))
+    return component
   }
 
-  it('renders the error status code', async () => {
-    const component = await mountNotFound()
+  it('echoes the address asked for as a Command, without its query', async () => {
+    const component = await mountError('/caf%C3%A9?from=mail')
 
-    expect(component.get('h1').text()).toBe('404')
+    expect(component.get('[data-echo]').text()).toBe('cd /café')
   })
 
-  it('links back home', async () => {
-    const component = await mountNotFound()
+  it('echoes a malformed address as it was typed', async () => {
+    const component = await mountError('/%FF')
 
-    expect(component.get('a').attributes('href')).toBe('/')
+    expect(component.get('[data-echo]').text()).toBe('cd /%FF')
   })
 
-  it('labels the home link from Messages', async () => {
-    const component = await mountNotFound()
+  it('says a missing page is missing, and owns up to anything else, in the address\'s Locale', async () => {
+    const said = []
+    for (const [url, status] of [
+      ['/portfolio', 404],
+      ['/portfolio', 500],
+      ['/es/portfolio', 404],
+      ['/es', 500],
+    ] as const)
+      said.push((await mountError(url, status)).get('h1').text())
 
-    expect(component.get('a').text()).toBe(en.error.home)
+    expect(said).toEqual([
+      `404: ${en.error.missing}`,
+      `500: ${en.error.broken}`,
+      `404: ${es.error.missing}`,
+      `500: ${es.error.broken}`,
+    ])
   })
 
-  it('labels the home link in English when the translator is unavailable', async () => {
+  function homeLink(component: Awaited<ReturnType<typeof mountError>>) {
+    const link = component.get('a')
+    return {
+      href: link.attributes('href'),
+      text: link.text(),
+    }
+  }
+
+  it('offers the way home as the next Command, to the page of the address\'s Locale', async () => {
+    const links = []
+    for (const url of ['/portfolio', '/es/portfolio', '/essays'])
+      links.push(homeLink(await mountError(url)))
+
+    expect(links).toEqual([
+      { href: '/', text: `cd ~ # ${en.error.home}` },
+      { href: '/es', text: `cd ~ # ${es.error.home}` },
+      { href: '/', text: `cd ~ # ${en.error.home}` },
+    ])
+  })
+
+  // A client-side navigation would keep the Visitor in the app that just broke.
+  it('goes home by loading the page afresh', async () => {
+    const component = await mountError('/portfolio')
+    let intercepted: boolean | undefined
+    component.element.addEventListener('click', (event: Event) => {
+      intercepted = event.defaultPrevented
+      event.preventDefault()
+    })
+
+    await component.get('a').trigger('click')
+
+    expect(intercepted).toBe(false)
+  })
+
+  it('names the document\'s language and titles it with the status', async () => {
+    const heads = []
+    for (const url of ['/es/portfolio', '/portfolio']) {
+      const component = await mountError(url)
+      heads.push({ lang: document.documentElement.lang, title: document.title })
+      component.unmount()
+    }
+
+    expect(heads).toEqual([
+      { lang: 'es', title: `404 — ${esProfile.name}` },
+      { lang: 'en', title: `404 — ${profile.name}` },
+    ])
+  })
+
+  it('says whose site it is in the banner', async () => {
+    const component = await mountError('/portfolio')
+
+    expect(component.get('[data-banner]').text()).toBe(`ppadron.page — ${profile.name}, ${profile.headline}`)
+  })
+
+  it('prints English when the translator is unavailable, and still goes home to the address\'s Locale', async () => {
     translator.available = false
-    const component = await mountNotFound()
+    const component = await mountError('/es/portfolio')
 
-    expect(component.get('a').text()).toBe('Go back home')
+    expect({
+      lang: document.documentElement.lang,
+      says: component.get('h1').text(),
+      home: homeLink(component),
+    }).toEqual({
+      lang: 'en',
+      says: `404: ${en.error.missing}`,
+      home: { href: '/es', text: `cd ~ # ${en.error.home}` },
+    })
   })
 })

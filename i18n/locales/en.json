@@ -42,7 +42,9 @@
     "sentNotice": "Sent. It is in my inbox and I will reply to the address you gave."
   },
   "error": {
-    "home": "Go back home"
+    "broken": "something broke on my side, not yours",
+    "home": "Go back home",
+    "missing": "no such page"
   },
   "experience": {
     "ndaNote": "Freelance client work is under NDA, so there is no projects gallery. This is the work itself."

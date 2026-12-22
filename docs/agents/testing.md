@@ -102,6 +102,7 @@ One file per subject, mirroring `app/`:
 | `app/components/session/output/<Name>.vue` | `test/nuxt/session/output/<name>.test.ts` |
 | `app/components/session/Terminal.vue`      | `test/nuxt/session/terminal.test.ts`      |
 | `app/app.vue`, the app shell and its head  | `test/nuxt/app.test.ts`                   |
+| `app/error.vue`, the error page            | `test/nuxt/app.test.ts`                   |
 | `app/composables/useSession.ts`            | `test/nuxt/session/use-session.test.ts`   |
 | `app/composables/useEnquiry.ts`            | `test/nuxt/session/use-enquiry.test.ts`   |
 | `app/composables/useDateContext.ts`        | `test/nuxt/use-date-context.test.ts`      |
@@ -200,6 +201,11 @@ Two mechanics this depends on:
   what makes an assertion scopable (below), and `.textContent` compares decoded
   text rather than escaped markup, which matters for any copy with an
   apostrophe in it.
+
+**One missing address under `/es` is fetched too.** The server renders the
+error page at `/__nuxt_error`, so only a real response shows whether the page
+prints the address the Visitor asked for. Everything else about that page is
+`test/nuxt/app.test.ts`'s.
 
 A transcript block is found by the command it echoes, not by its `data-entry`
 id — the ids are only `TOUR`'s order, and that order is `TOUR`'s to change.
