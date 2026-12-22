@@ -42,7 +42,7 @@
     "sentNotice": "Enviado. Ya está en mi bandeja de entrada y responderé a la dirección que me has dado."
   },
   "error": {
-    "broken": "algo ha fallado aquí, no es cosa tuya",
+    "broken": "algo ha fallado aquí, es cosa nuestra",
     "home": "Volver al inicio",
     "missing": "esa página no existe"
   },
