@@ -117,8 +117,8 @@ One file per subject, mirroring `app/`:
 Output components are pure: they print what they are handed as props and
 report through emits, so their tests mount them with props and never touch the
 session — see `docs/adr/0007-output-components-are-pure.md`. `Terminal` is the
-only component that reads Content and calls `useSession()`, so its tests are the
-wiring tests.
+only component that hands them Content and calls `useSession()`, so its tests are
+the wiring tests.
 
 **`Terminal` takes no props, so its tests mock the Content module.** It reads
 its Content from `contentFor` by design, which makes `app/utils/content.ts` the

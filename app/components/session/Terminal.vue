@@ -19,8 +19,8 @@ import type { SessionOutput } from '~/utils/shell'
 import { useCommandLabel } from '~/composables/useCommandLabel'
 import { COMMANDS, commands, metaCommands } from '~/utils/shell'
 
-// Terminal is the only component that picks a Locale's Content; the Outputs
-// below receive it already in the right language.
+// The Outputs below never pick a Locale's Content; they receive it already in
+// the right language.
 const { d, locale, setLocale } = useI18n()
 const content = computed(() => contentFor(locale.value))
 const profile = computed(() => content.value.profile)

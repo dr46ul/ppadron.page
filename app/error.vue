@@ -26,10 +26,12 @@ function readable(address: string) {
 // The first segment names the Locale. It is read from the address rather than
 // the translator, whose failure may be what brought the Visitor here.
 const { code } = contentFor(path.split('/')[1]!)
+// The default Locale has no prefix: `strategy` in nuxt.config.ts.
 const home = code === 'en'
   ? '/'
   : `/${code}`
 
+// Repeats en.json, for when the translator that reads it has failed.
 const english = {
   language: 'en',
   missing: 'no such page',
@@ -45,9 +47,12 @@ async function translated() {
     if (!locale)
       return undefined
 
-    // The address this page renders at names no Locale, so only English is loaded.
-    await loadLocaleMessages(locale)
-    if (!['error.missing', 'error.broken', 'error.home'].every(key => te(key, locale)))
+    const complete = () => ['error.missing', 'error.broken', 'error.home'].every(key => te(key, locale))
+    // The server has only English here, because the address it renders at names
+    // no Locale. In a browser that has them, a fetch would hold up the way home.
+    if (!complete())
+      await loadLocaleMessages(locale)
+    if (!complete())
       return undefined
 
     return {

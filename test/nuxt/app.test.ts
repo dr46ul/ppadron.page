@@ -6,14 +6,23 @@ import App from '~/app.vue'
 import ErrorPage from '~/error.vue'
 import { byLocale, en, es, loadSpanish } from './messages'
 
-// The error page can render when the i18n plugin itself failed, so one test
-// switches the translator off and the others leave it working.
-const translator = vi.hoisted(() => ({ available: true }))
+// The error page can render when the i18n plugin itself failed, so its tests
+// switch the translator off, or part of it, and the others leave it working.
+const translator = vi.hoisted(() => {
+  const broken: { available: boolean, parts: Record<string, unknown> } = { available: true, parts: {} }
+  return broken
+})
 
 mockNuxtImport('useI18n', original => (...args: unknown[]) => {
   if (!translator.available)
     throw new Error('i18n is not installed')
-  return original(...args)
+  const composer = original(...args)
+  return Object.keys(translator.parts).length > 0
+    ? {
+        ...composer,
+        ...translator.parts,
+      }
+    : composer
 })
 
 // Spanish first, so the document is left on English for the rest of the file.
@@ -179,10 +188,11 @@ describe('switching language', () => {
 describe('errorPage', () => {
   afterEach(() => {
     translator.available = true
+    translator.parts = {}
   })
 
-  /** The page as Nuxt mounts it, with the address asked for on the error. */
-  async function mountError(url: string, status = 404) {
+  /** The page as Nuxt mounts it: an error from the server carries the address asked for. */
+  async function mountError(url: string | undefined, status = 404) {
     const component = await mountSuspended(ErrorPage, {
       props: {
         error: Object.assign(createError({ status }), { url }),
@@ -278,16 +288,53 @@ describe('errorPage', () => {
 
   it('prints English when the translator is unavailable, and still goes home to the address\'s Locale', async () => {
     translator.available = false
-    const component = await mountError('/es/portfolio')
+    const missing = await mountError('/es/portfolio')
+    const broken = await mountError('/es/portfolio', 500)
 
     expect({
       lang: document.documentElement.lang,
+      says: [missing, broken].map(component => component.get('h1').text()),
+      home: homeLink(missing),
+    }).toEqual({
+      lang: 'en',
+      says: [`404: ${en.error.missing}`, `500: ${en.error.broken}`],
+      home: { href: '/es', text: `cd ~ # ${en.error.home}` },
+    })
+  })
+
+  it('prints the whole page in English when one Message is missing', async () => {
+    translator.parts = {
+      te: (key: string) => key !== 'error.home',
+    }
+    const component = await mountError('/es/portfolio')
+
+    expect({
       says: component.get('h1').text(),
       home: homeLink(component),
     }).toEqual({
-      lang: 'en',
       says: `404: ${en.error.missing}`,
       home: { href: '/es', text: `cd ~ # ${en.error.home}` },
     })
+  })
+
+  it('reads the address bar for an error thrown in the browser, which carries no address', async () => {
+    const before = window.location.href
+    window.history.replaceState({}, '', '/es/portfolio')
+    const component = await mountError(undefined, 500)
+    window.history.replaceState({}, '', before)
+
+    expect(component.get('[data-echo]').text()).toBe('cd /es/portfolio')
+  })
+
+  // The app that just broke stays on screen until this page is ready.
+  it('does not wait on the network for Messages it already has', async () => {
+    await loadSpanish()
+    translator.parts = {
+      loadLocaleMessages: () => new Promise(() => {}),
+    }
+
+    const component = await mountError('/es/portfolio')
+
+    expect(component.get('h1').text()).toBe(`404: ${es.error.missing}`)
   })
 })
