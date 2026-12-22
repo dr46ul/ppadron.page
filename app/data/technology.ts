@@ -11,7 +11,7 @@ export interface RoleTechnology {
   history?: string[][][]
 }
 
-export const roleTechnology: Record<string, RoleTechnology> = {
+const technologyBySlug = {
   'nordhealth': {
     stack: [
       'Nuxt',
@@ -219,7 +219,16 @@ export const roleTechnology: Record<string, RoleTechnology> = {
       'Nessus',
     ],
   },
-}
+} satisfies Record<string, RoleTechnology>
+
+/** The slugs a Locale's Roles can use, so a misspelled one does not compile. */
+export type RoleSlug = keyof typeof technologyBySlug
+
+/**
+ * Annotated apart from the table: `satisfies` keeps the slugs for `RoleSlug`,
+ * but leaves `history` off the type of every Role without one.
+ */
+export const roleTechnology: Record<RoleSlug, RoleTechnology> = technologyBySlug
 
 export const profileTechnology: Pick<Profile, 'stack' | 'skills'> = {
   stack: [

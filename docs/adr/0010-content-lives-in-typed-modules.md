@@ -21,6 +21,11 @@ read it. This record is why it stays there now that there is more of it.
   edit without a commit a few times a year.
 - **Nuxt Content.** Rejected: it adds a module and a query layer for about a dozen
   small records, and the Outputs would still take the same props.
+- **A Zod schema per Content record.** Rejected: the compiler already checks every
+  record's shape, dates included. Most of the rules left over compare records
+  (order, uniqueness, the same Roles in every Locale, matching technology), so a
+  schema would only move that code from `test/unit/content.test.ts` into
+  refinements.
 
 ## Consequences
 
