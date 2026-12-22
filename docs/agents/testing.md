@@ -341,6 +341,12 @@ it. Nothing does today. **Server code uses the real `fetch`, and that one does
 stub:** `sendEnquiry` looks `fetch` up on the global at each call, so
 `vi.stubGlobal('fetch', …)` replaces it and no mail leaves.
 
+**A request's time limit is tested with `test/time-limit.ts`.** Fake timers do
+not drive `AbortSignal.timeout`, so `useFakeClock()` puts it on them, and
+`neverAnswers` and `stallsMidReply(status)` stand in for a `fetch` that only its
+signal can end. For the browser's own limit, stub the global `fetch` with one of
+them: `registerEndpoint` ignores the signal, so the real route cannot be cut off.
+
 **An assertion against the whole page cannot fail. Scope it.** The same Content
 is printed in more than one place, so a page-wide `toContain` is satisfied by a
 region other than the one under test, and it stays green when the region under

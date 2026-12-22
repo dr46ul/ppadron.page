@@ -9,6 +9,10 @@ function blank(): EnquiryDraft {
   return { name: '', email: '', message: '' }
 }
 
+// For a connection that drops mid-send. Longer than the route's own limit on
+// Resend, so the route normally answers first.
+const SEND_LIMIT_MS = 20_000
+
 export function useEnquiry() {
   const draft = reactive(blank())
   const state = ref<EnquiryState>('idle')
@@ -45,7 +49,13 @@ export function useEnquiry() {
     state.value = 'sending'
 
     try {
-      await $fetch('/api/contact', { method: 'POST', body: outcome.enquiry })
+      await $fetch('/api/contact', {
+        method: 'POST',
+        body: outcome.enquiry,
+        // `$fetch`'s own `timeout` stops counting at the response headers, so a
+        // reply cut off after them would leave the form sending for good.
+        signal: AbortSignal.timeout(SEND_LIMIT_MS),
+      })
       settle('sent')
     }
     catch {

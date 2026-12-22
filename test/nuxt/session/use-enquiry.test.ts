@@ -1,6 +1,7 @@
 import type { EnquiryDraft } from '#shared/enquiry'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { arrived, emails, useContactRoute } from '~~/test/nuxt/contact-route'
+import { neverAnswers, stallsMidReply, useFakeClock } from '~~/test/time-limit'
 
 const resend = useContactRoute()
 
@@ -131,6 +132,28 @@ describe('useEnquiry', () => {
 
       expect({ sends: resend.mock.calls.length, state: enquiry.state })
         .toEqual({ sends: 1, state: 'failed' })
+    })
+
+    it.each([
+      ['is never answered', neverAnswers],
+      [
+        'is cut off mid-reply',
+        stallsMidReply(200),
+      ],
+    ])('gives up after twenty seconds on a request that %s', async (_, connection) => {
+      useFakeClock()
+      const enquiry = useEnquiry()
+      // `registerEndpoint` ignores the signal that a real `fetch` obeys, so
+      // the connection to the route is stubbed here, not the one to Resend.
+      vi.stubGlobal('fetch', connection)
+
+      enquiry.edit(draft())
+      void enquiry.submit()
+      await vi.advanceTimersByTimeAsync(19_999)
+      const before = enquiry.state
+      await vi.advanceTimersByTimeAsync(1)
+
+      expect([before, enquiry.state]).toEqual(['sending', 'failed'])
     })
 
     it('reports a delivery that Resend refused', async () => {
