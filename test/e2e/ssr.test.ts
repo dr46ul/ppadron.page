@@ -6,12 +6,12 @@ import { Window } from 'happy-dom'
 import { beforeAll, describe, expect, it } from 'vitest'
 import en from '~~/i18n/locales/en.json'
 import es from '~~/i18n/locales/es.json'
+import { roles } from '#data/en/experience'
+import { profile } from '#data/en/profile'
+import { roles as esRoles } from '#data/es/experience'
+import { profile as esProfile } from '#data/es/profile'
+import { recommendations } from '#data/recommendations'
 import { themeScript } from '#shared/theme'
-import { roles } from '~/data/en/experience'
-import { profile } from '~/data/en/profile'
-import { roles as esRoles } from '~/data/es/experience'
-import { profile as esProfile } from '~/data/es/profile'
-import { recommendations } from '~/data/recommendations'
 
 // test/nuxt mocks the Content module and cannot build, so only here can the real
 // Content, the build output and the served route be proved.

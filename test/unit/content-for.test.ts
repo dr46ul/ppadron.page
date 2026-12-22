@@ -1,9 +1,9 @@
-import type { RoleProse } from '~/data/experience'
+import type { RoleProse } from '#data/experience'
 import { describe, expect, it } from 'vitest'
-import { roles as enRoles } from '~/data/en/experience'
-import { profile as esProfile } from '~/data/es/profile'
-import { recommendations } from '~/data/recommendations'
-import { profileTechnology, roleTechnology } from '~/data/technology'
+import { roles as enRoles } from '#data/en/experience'
+import { profile as esProfile } from '#data/es/profile'
+import { recommendations } from '#data/recommendations'
+import { profileTechnology, roleTechnology } from '#data/technology'
 import { contentFor, contents, joinTechnology } from '~/utils/content'
 
 describe('contentFor', () => {

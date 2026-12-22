@@ -1,13 +1,13 @@
-import type { Role, RoleProse } from '~/data/experience'
-import type { Profile } from '~/data/profile'
-import type { Recommendation } from '~/data/recommendations'
-import type { RoleTechnology } from '~/data/technology'
-import { roles as enRoles } from '~/data/en/experience'
-import { profile as enProfile } from '~/data/en/profile'
-import { roles as esRoles } from '~/data/es/experience'
-import { profile as esProfile } from '~/data/es/profile'
-import { recommendations } from '~/data/recommendations'
-import { profileTechnology, roleTechnology } from '~/data/technology'
+import type { Role, RoleProse } from '#data/experience'
+import type { Profile } from '#data/profile'
+import type { Recommendation } from '#data/recommendations'
+import type { RoleTechnology } from '#data/technology'
+import { roles as enRoles } from '#data/en/experience'
+import { profile as enProfile } from '#data/en/profile'
+import { roles as esRoles } from '#data/es/experience'
+import { profile as esProfile } from '#data/es/profile'
+import { recommendations } from '#data/recommendations'
+import { profileTechnology, roleTechnology } from '#data/technology'
 
 /** What the site says about Pavel, in one Locale. */
 export interface Content {

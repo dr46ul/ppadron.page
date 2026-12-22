@@ -1,4 +1,4 @@
-import type { Recommendation } from '~/data/recommendations'
+import type { Recommendation } from '#data/recommendations'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { recommendationFixture } from '~~/test/nuxt/content'

@@ -1,4 +1,4 @@
-import type { MonthDate, Year } from '~/data/experience'
+import type { MonthDate, Year } from '#data/experience'
 import { describe, expectTypeOf, it } from 'vitest'
 
 describe('the dates a Role is written with', () => {

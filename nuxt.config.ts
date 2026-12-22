@@ -1,8 +1,13 @@
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { themeScript } from './shared/theme'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
+
+  alias: {
+    '#data': fileURLToPath(new URL('app/data', import.meta.url)),
+  },
 
   devtools: {
     enabled: true,
@@ -124,6 +129,7 @@ export default defineNuxtConfig({
         paths: {
           '~/*': ['../app/*'],
           '~~/*': ['../*'],
+          '#data/*': ['../app/data/*'],
           '#shared': ['../shared'],
           '#shared/*': ['../shared/*'],
         },

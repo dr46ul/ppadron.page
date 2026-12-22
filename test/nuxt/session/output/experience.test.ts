@@ -1,4 +1,4 @@
-import type { Role } from '~/data/experience'
+import type { Role } from '#data/experience'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { roleFixture } from '~~/test/nuxt/content'

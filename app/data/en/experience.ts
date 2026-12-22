@@ -1,4 +1,4 @@
-import type { RoleProse } from '~/data/experience'
+import type { RoleProse } from '#data/experience'
 
 export const roles: RoleProse[] = [
   {

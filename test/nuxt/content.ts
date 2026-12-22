@@ -1,6 +1,6 @@
-import type { Role } from '~/data/experience'
-import type { Profile } from '~/data/profile'
-import type { Recommendation } from '~/data/recommendations'
+import type { Role } from '#data/experience'
+import type { Profile } from '#data/profile'
+import type { Recommendation } from '#data/recommendations'
 
 /**
  * Content the real `app/data/` cannot supply, so a component that prints copy

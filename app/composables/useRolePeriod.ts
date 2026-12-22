@@ -1,4 +1,4 @@
-import type { MonthDate, Role } from '~/data/experience'
+import type { MonthDate, Role } from '#data/experience'
 
 type Dates = Pick<Role, 'from' | 'to'>
 

@@ -1,4 +1,4 @@
-import type { MonthDate } from '~/data/experience'
+import type { MonthDate } from '#data/experience'
 import { describe, expect, it } from 'vitest'
 import { monthInstant } from '~/utils/month'
 

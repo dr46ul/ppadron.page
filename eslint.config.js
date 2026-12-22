@@ -37,7 +37,7 @@ const noTemplateRootComment = {
 const noParentImport = {
   meta: {
     type: 'problem',
-    messages: { parent: 'Import through an alias (`~/`, `~~/` or `#shared/`), not a path that climbs out of the directory.' },
+    messages: { parent: 'Import through an alias (`#data/`, `#shared/`, `~/` or `~~/`), not a path that climbs out of the directory.' },
   },
   create(context) {
     function check({ source }) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { recommendations } from '~/data/recommendations'
-import { roleTechnology } from '~/data/technology'
+import { recommendations } from '#data/recommendations'
+import { roleTechnology } from '#data/technology'
 import { contents, written } from '~/utils/content'
 
 /**

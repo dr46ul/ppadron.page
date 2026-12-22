@@ -1,4 +1,4 @@
-import type { Profile } from '~/data/profile'
+import type { Profile } from '#data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { profileFixture } from '~~/test/nuxt/content'
