@@ -1124,6 +1124,9 @@ describe('terminal', () => {
       const session = await mountTerminal()
       vi.spyOn(document.body, 'scrollHeight', 'get').mockReturnValue(5000)
       vi.stubGlobal('innerHeight', 800)
+      // The scroll on submit lands on a timer: on a slow machine it moves the page
+      // before the printed block, which has no layout here, is measured against it.
+      vi.stubGlobal('scrollTo', vi.fn())
       const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {})
 
       await session.run('ls ~/experience')
