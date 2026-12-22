@@ -1,4 +1,4 @@
-import type { MonthDate } from '../data/experience'
+import type { MonthDate } from '~/data/experience'
 
 /**
  * Print the result in UTC too: anywhere west of Greenwich it reads as the

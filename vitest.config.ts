@@ -1,5 +1,14 @@
+import { fileURLToPath } from 'node:url'
 import { defineVitestProject } from '@nuxt/test-utils/config'
 import { defineConfig } from 'vitest/config'
+
+// Nuxt supplies these to its own project only. The node project's `paths` in
+// `nuxt.config.ts` are the same list for the typecheck.
+const alias = {
+  '~~': fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, ''),
+  '~': fileURLToPath(new URL('app', import.meta.url)),
+  '#shared': fileURLToPath(new URL('shared', import.meta.url)),
+}
 
 export default defineConfig({
   test: {
@@ -30,6 +39,7 @@ export default defineConfig({
     },
     projects: [
       {
+        resolve: { alias },
         test: {
           name: 'unit',
           include: ['test/unit/**/*.{test,spec}.ts'],
@@ -37,6 +47,7 @@ export default defineConfig({
         },
       },
       {
+        resolve: { alias },
         test: {
           name: 'e2e',
           include: ['test/e2e/**/*.{test,spec}.ts'],

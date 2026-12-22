@@ -1,10 +1,10 @@
-import type { RoleProse } from '../../app/data/experience'
+import type { RoleProse } from '~/data/experience'
 import { describe, expect, it } from 'vitest'
-import { roles as enRoles } from '../../app/data/en/experience'
-import { profile as esProfile } from '../../app/data/es/profile'
-import { recommendations } from '../../app/data/recommendations'
-import { profileTechnology, roleTechnology } from '../../app/data/technology'
-import { contentFor, contents, joinTechnology } from '../../app/utils/content'
+import { roles as enRoles } from '~/data/en/experience'
+import { profile as esProfile } from '~/data/es/profile'
+import { recommendations } from '~/data/recommendations'
+import { profileTechnology, roleTechnology } from '~/data/technology'
+import { contentFor, contents, joinTechnology } from '~/utils/content'
 
 describe('contentFor', () => {
   it('finds the Content of a Locale in the Locale list', () => {

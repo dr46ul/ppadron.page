@@ -1,8 +1,8 @@
 import type { EnquiryDraft } from '#shared/enquiry'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useContactRoute } from '../contact-route'
-import { hosted } from '../hosted'
-import { loadSpanish } from '../messages'
+import { useContactRoute } from '~~/test/nuxt/contact-route'
+import { hosted } from '~~/test/nuxt/hosted'
+import { loadSpanish } from '~~/test/nuxt/messages'
 
 /**
  * Every test here calls `useSession()` in an empty host, which the theme's

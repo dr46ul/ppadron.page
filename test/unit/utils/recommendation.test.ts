@@ -1,6 +1,6 @@
-import type { Recommendation } from '../../../app/data/recommendations'
+import type { Recommendation } from '~/data/recommendations'
 import { describe, expect, it } from 'vitest'
-import { wordCount } from '../../../app/utils/recommendation'
+import { wordCount } from '~/utils/recommendation'
 
 function recommendation(quote: string[]): Recommendation {
   return {

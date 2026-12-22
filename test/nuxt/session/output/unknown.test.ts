@@ -1,7 +1,7 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
+import { byLocale, en, fill, inEachLocale, markElements } from '~~/test/nuxt/messages'
 import Unknown from '~/components/session/output/Unknown.vue'
-import { byLocale, en, fill, inEachLocale, markElements } from '../../messages'
 
 /**
  * A command the real list cannot supply, so the assertion cannot go green off

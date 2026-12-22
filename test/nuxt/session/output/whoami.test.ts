@@ -1,10 +1,10 @@
 import type { Profile } from '~/data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
+import { profileFixture } from '~~/test/nuxt/content'
+import { en } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
 import Whoami from '~/components/session/output/Whoami.vue'
-import { profileFixture } from '../../content'
-import { en } from '../../messages'
-import { roleOf } from '../../text-role'
 
 function mount(overrides: Partial<Profile> = {}, backgroundCommand = 'cat ~/about') {
   return mountSuspended(Whoami, {

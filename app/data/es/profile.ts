@@ -1,4 +1,4 @@
-import type { ProfileProse } from '../profile'
+import type { ProfileProse } from '~/data/profile'
 
 export const profile: ProfileProse = {
   name: 'Pavel Padrón',

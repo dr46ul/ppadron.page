@@ -4,10 +4,10 @@ import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
+import { en } from '~~/test/nuxt/messages'
+import { missingClasses } from '~~/test/nuxt/missing-classes'
 import CommandPalette from '~/components/session/CommandPalette.vue'
 import PromptBar from '~/components/session/PromptBar.vue'
-import { en } from '../messages'
-import { missingClasses } from '../missing-classes'
 
 /**
  * Commands the real Content cannot supply, so nothing here can go green off

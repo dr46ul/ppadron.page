@@ -30,6 +30,37 @@ const noTemplateRootComment = {
   },
 }
 
+/**
+ * `no-restricted-imports` never sees `import('../x')`, neither the call nor the
+ * type, so this checks every form a module path takes.
+ */
+const noParentImport = {
+  meta: {
+    type: 'problem',
+    messages: { parent: 'Import through an alias (`~/`, `~~/` or `#shared/`), not a path that climbs out of the directory.' },
+  },
+  create(context) {
+    function check({ source }) {
+      if (typeof source?.value === 'string' && /(?:^|\/)\.\.(?:\/|$)/.test(source.value))
+        context.report({ node: source, messageId: 'parent' })
+    }
+    return {
+      ImportDeclaration: check,
+      ImportExpression: check,
+      ExportAllDeclaration: check,
+      ExportNamedDeclaration: check,
+      TSImportType: check,
+    }
+  },
+}
+
+const local = {
+  rules: {
+    'no-parent-import': noParentImport,
+    'no-template-root-comment': noTemplateRootComment,
+  },
+}
+
 export default antfu(
   {
     antislop: true,
@@ -82,6 +113,16 @@ export default antfu(
     },
   },
   {
+    files: ['**/*.{ts,vue,js,mjs}'],
+    // The rule's own document has to be able to show the path it forbids.
+    ignores: ['**/*.md/**'],
+    plugins: { local },
+    rules: {
+      // See .agents/rules/import-aliases.md.
+      'local/no-parent-import': 'error',
+    },
+  },
+  {
     files: ['test/**/*.ts'],
     // See .agents/rules/one-expect-per-test.md.
     rules: {
@@ -94,9 +135,7 @@ export default antfu(
   {
     files: ['**/*.vue'],
     plugins: {
-      local: {
-        rules: { 'no-template-root-comment': noTemplateRootComment },
-      },
+      local,
     },
     rules: {
       'local/no-template-root-comment': 'error',

@@ -1,12 +1,12 @@
 import type { Content } from '~/utils/content'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { arrived, emails, useContactRoute } from '~~/test/nuxt/contact-route'
+import { profileFixture, recommendationFixture, roleFixture } from '~~/test/nuxt/content'
+import { byLocale, en, fill, inEachLocale, loadSpanish, markElements, plural } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
+import { visitFrom } from '~~/test/nuxt/visit-from'
 import Terminal from '~/components/session/Terminal.vue'
-import { arrived, emails, useContactRoute } from '../contact-route'
-import { profileFixture, recommendationFixture, roleFixture } from '../content'
-import { byLocale, en, fill, inEachLocale, loadSpanish, markElements, plural } from '../messages'
-import { roleOf } from '../text-role'
-import { visitFrom } from '../visit-from'
 
 /**
  * Terminal takes no props, so `contentFor` is the only seam to substitute at.

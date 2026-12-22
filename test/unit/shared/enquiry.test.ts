@@ -1,6 +1,6 @@
-import type { EnquiryField } from '../../../shared/enquiry'
+import type { EnquiryField } from '#shared/enquiry'
 import { describe, expect, it } from 'vitest'
-import { parseEnquiry } from '../../../shared/enquiry'
+import { parseEnquiry } from '#shared/enquiry'
 
 /** A body that is an Enquiry, which each test varies one field of. */
 function body(overrides: Record<string, unknown> = {}) {

@@ -1,7 +1,7 @@
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { createError, defineEventHandler, readBody } from 'h3'
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
-import { sendEnquiry } from '../../server/utils/send-enquiry'
+import { sendEnquiry } from '~~/server/utils/send-enquiry'
 
 /**
  * The real contact route is the endpoint and only the `fetch` to Resend is
@@ -21,7 +21,7 @@ export function useContactRoute() {
     // before it loads.
     vi.stubGlobal('defineEventHandler', defineEventHandler)
 
-    const { default: route } = await import('../../server/api/contact.post')
+    const { default: route } = await import('~~/server/api/contact.post')
     registerEndpoint('/api/contact', route)
   })
 

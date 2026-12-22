@@ -2,8 +2,8 @@ import type { ThemeChoice } from '#shared/theme'
 import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { en, fill } from '~~/test/nuxt/messages'
 import CommandPalette from '~/components/session/CommandPalette.vue'
-import { en, fill } from '../messages'
 
 /**
  * Commands the real Content cannot supply, so nothing here can go green off the

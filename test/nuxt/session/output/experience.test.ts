@@ -1,10 +1,10 @@
 import type { Role } from '~/data/experience'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { roleFixture } from '~~/test/nuxt/content'
+import { en } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
 import Experience from '~/components/session/output/Experience.vue'
-import { roleFixture } from '../../content'
-import { en } from '../../messages'
-import { roleOf } from '../../text-role'
 
 function mount(roles: Role[]) {
   return mountSuspended(Experience, {

@@ -1,8 +1,8 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
+import { en } from '~~/test/nuxt/messages'
+import { missingClasses } from '~~/test/nuxt/missing-classes'
 import KeyCap from '~/components/session/KeyCap.vue'
-import { en } from '../messages'
-import { missingClasses } from '../missing-classes'
 
 describe('key cap', () => {
   it('draws the arrow keys and return as glyphs', async () => {

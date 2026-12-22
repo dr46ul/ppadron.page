@@ -1,9 +1,9 @@
 import type { EnquiryDraft, EnquiryFailures, EnquiryState } from '#shared/enquiry'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { en, es, fill, inEachLocale, loadSpanish } from '~~/test/nuxt/messages'
+import { roleOf } from '~~/test/nuxt/text-role'
 import Contact from '~/components/session/output/Contact.vue'
-import { en, es, fill, inEachLocale, loadSpanish } from '../../messages'
-import { roleOf } from '../../text-role'
 
 /**
  * A draft and an address the real `app/data/profile.ts` cannot supply, so
