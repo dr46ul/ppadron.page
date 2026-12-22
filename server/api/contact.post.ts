@@ -1,11 +1,9 @@
 import { parseEnquiry } from '#shared/enquiry'
 
 /**
- * The Session's single conversion action: validate the three fields, send one
- * email, store nothing — see docs/adr/0003-enquiries-are-not-persisted.md.
- *
- * Every decision is in `shared/enquiry.ts` and `server/utils`, where a unit
- * test can reach it.
+ * The Session's single conversion action, which stores nothing:
+ * docs/adr/0003-enquiries-are-not-persisted.md. Every decision is in
+ * `shared/enquiry.ts` and `server/utils`, where a unit test can reach it.
  */
 export default defineEventHandler(async (event) => {
   const parsed = parseEnquiry(await readBody(event))
@@ -15,6 +13,11 @@ export default defineEventHandler(async (event) => {
   // — the right answer to a rejection it cannot explain.
   if (!parsed.success)
     throw createError({ statusCode: 400, statusMessage: 'Not an Enquiry' })
+
+  // An error rather than a pretended `sent`: a person taken for a bot is then
+  // shown the direct address instead of losing the Enquiry silently.
+  if (await isSentByBot())
+    throw createError({ statusCode: 403, statusMessage: 'Taken for a bot' })
 
   const config = useRuntimeConfig(event)
 

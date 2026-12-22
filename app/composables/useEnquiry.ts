@@ -1,5 +1,6 @@
 import type { EnquiryDraft, EnquiryFailures, EnquiryState } from '#shared/enquiry'
 import { parseEnquiry } from '#shared/enquiry'
+import { untilAborted } from '#shared/until-aborted'
 
 /**
  * The Enquiry draft, how far it has got, and the one way to send it. Handed
@@ -9,8 +10,8 @@ function blank(): EnquiryDraft {
   return { name: '', email: '', message: '' }
 }
 
-// For a connection that drops mid-send. Longer than the route's own limit on
-// Resend, so the route normally answers first.
+// For a connection that drops mid-send. Longer than the route's own limits on
+// BotID and Resend together, so the route normally answers first.
 const SEND_LIMIT_MS = 20_000
 
 export function useEnquiry() {
@@ -48,14 +49,19 @@ export function useEnquiry() {
 
     state.value = 'sending'
 
+    // `$fetch`'s own `timeout` stops counting at the response headers, so a
+    // reply cut off after them would leave the form sending for good.
+    const timeUp = AbortSignal.timeout(SEND_LIMIT_MS)
+
     try {
-      await $fetch('/api/contact', {
+      // BotID holds the request until its script answers, whatever the signal
+      // says, so the wait ends here. The request still carries the signal, or
+      // one given up on would go out once the script did answer.
+      await untilAborted($fetch('/api/contact', {
         method: 'POST',
         body: outcome.enquiry,
-        // `$fetch`'s own `timeout` stops counting at the response headers, so a
-        // reply cut off after them would leave the form sending for good.
-        signal: AbortSignal.timeout(SEND_LIMIT_MS),
-      })
+        signal: timeUp,
+      }), timeUp)
       settle('sent')
     }
     catch {

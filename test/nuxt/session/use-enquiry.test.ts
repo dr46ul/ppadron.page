@@ -15,6 +15,30 @@ function draft(overrides: Partial<EnquiryDraft> = {}): EnquiryDraft {
   }
 }
 
+/**
+ * BotID's `fetch` waits for its script whatever the signal says, and only then
+ * makes the real request, which does obey it.
+ */
+function heldByBotId() {
+  let answer = () => {}
+  const script = new Promise<void>(resolve => answer = resolve)
+  let held = 0
+  let left = 0
+
+  return {
+    async fetch(_: unknown, init?: RequestInit) {
+      held++
+      await script
+      init?.signal?.throwIfAborted()
+      left++
+      return new Response('{}')
+    },
+    answer: () => answer(),
+    held: () => held,
+    left: () => left,
+  }
+}
+
 describe('useEnquiry', () => {
   it('opens on an empty draft that nobody has sent', () => {
     const enquiry = useEnquiry()
@@ -154,6 +178,38 @@ describe('useEnquiry', () => {
       await vi.advanceTimersByTimeAsync(1)
 
       expect([before, enquiry.state]).toEqual(['sending', 'failed'])
+    })
+
+    it('gives up after twenty seconds on a BotID script that never answers', async () => {
+      useFakeClock()
+      const enquiry = useEnquiry()
+      vi.stubGlobal('fetch', heldByBotId().fetch)
+
+      enquiry.edit(draft())
+      void enquiry.submit()
+      await vi.advanceTimersByTimeAsync(19_999)
+      const before = enquiry.state
+      await vi.advanceTimersByTimeAsync(1)
+
+      expect([before, enquiry.state]).toEqual(['sending', 'failed'])
+    })
+
+    it('does not send an Enquiry it gave up on once the BotID script answers', async () => {
+      useFakeClock()
+      const enquiry = useEnquiry()
+      const botId = heldByBotId()
+      vi.stubGlobal('fetch', botId.fetch)
+
+      enquiry.edit(draft())
+      void enquiry.submit()
+      await vi.advanceTimersByTimeAsync(20_000)
+      botId.answer()
+      await vi.advanceTimersByTimeAsync(0)
+
+      expect({
+        held: botId.held(),
+        left: botId.left(),
+      }).toEqual({ held: 1, left: 0 })
     })
 
     it('reports a delivery that Resend refused', async () => {
