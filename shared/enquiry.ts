@@ -10,8 +10,8 @@ const RULES = [
 export type EnquiryRule = (typeof RULES)[number]
 
 /**
- * Nothing rate-limits the route, and an uncapped field becomes an uncapped
- * email. 320 is the longest address RFC 5321 allows; the other two are simply
+ * BotID judges who is sending, not how much, and an uncapped field becomes an
+ * uncapped email. 320 is the longest address RFC 5321 allows; the other two are simply
  * more than anyone writing to Pavel needs.
  */
 export const LIMITS = { name: 200, email: 320, message: 5000 } as const

@@ -1,11 +1,12 @@
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
 import { createError, defineEventHandler, readBody } from 'h3'
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
+import { isSentByBot } from '~~/server/utils/is-sent-by-bot'
 import { sendEnquiry } from '~~/server/utils/send-enquiry'
 
 /**
- * The real contact route is the endpoint and only the `fetch` to Resend is
- * stubbed, so a test cannot pass on a stub it forgot to install. Call it at the
+ * The real contact route is the endpoint; only BotID (./botid.ts) and the
+ * `fetch` to Resend are stubbed, so a test cannot pass on a stub it forgot to install. Call it at the
  * top level of a test file; it answers 200 unless a test says otherwise.
  */
 type Resend = ReturnType<typeof vi.fn<typeof fetch>>
@@ -31,6 +32,7 @@ export function useContactRoute() {
     // them away, so they are put back before every test.
     vi.stubGlobal('readBody', readBody)
     vi.stubGlobal('createError', createError)
+    vi.stubGlobal('isSentByBot', isSentByBot)
     vi.stubGlobal('sendEnquiry', sendEnquiry)
 
     resend.mockReset()

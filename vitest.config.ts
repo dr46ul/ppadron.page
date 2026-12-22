@@ -11,6 +11,8 @@ const alias = {
   '#shared': fileURLToPath(new URL('shared', import.meta.url)),
 }
 
+const botid = fileURLToPath(new URL('test/nuxt/botid.ts', import.meta.url))
+
 export default defineConfig({
   test: {
     // Root-level only: `coverage` inside a project config is a type error.
@@ -57,6 +59,12 @@ export default defineConfig({
         },
       },
       await defineVitestProject({
+        resolve: {
+          alias: {
+            'botid/client/core': botid,
+            'botid/server': botid,
+          },
+        },
         test: {
           name: 'nuxt',
           include: ['test/nuxt/**/*.{test,spec}.ts'],
