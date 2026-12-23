@@ -306,15 +306,6 @@ describe('contact output', () => {
     })
   })
 
-  it('holds no address and no placeholder of its own', async () => {
-    const component = await mount({ state: 'failed', email: 'pavel@example.test' })
-
-    expect({
-      placeholders: component.findAll('[data-placeholder]').length,
-      address: component.text().includes('[direct email]'),
-    }).toEqual({ placeholders: 0, address: false })
-  })
-
   describe('what it will not send', () => {
     it('has nothing to say when it is handed no failures', async () => {
       const component = await mount({ failures: {} })

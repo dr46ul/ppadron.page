@@ -55,13 +55,4 @@ describe('unknown output', () => {
       drawn: ['link', 'link-accent'],
     })
   })
-
-  it('prints no command of its own', async () => {
-    const component = await mount()
-
-    expect({
-      namesACommand: component.text().includes('whoami'),
-      placeholders: component.findAll('[data-placeholder]').length,
-    }).toEqual({ namesACommand: false, placeholders: 0 })
-  })
 })

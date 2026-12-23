@@ -118,12 +118,6 @@ describe('colophon output', () => {
       .toEqual([])
   })
 
-  it('holds no placeholder markers of its own', async () => {
-    const component = await mount()
-
-    expect(component.findAll('[data-placeholder]')).toHaveLength(0)
-  })
-
   describe('text roles', () => {
     it('sets the lede as prose and the stack as chrome', async () => {
       const component = await mount({

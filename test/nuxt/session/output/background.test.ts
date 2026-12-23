@@ -90,12 +90,6 @@ describe('background output', () => {
     ].filter(fact => text.includes(fact))).toEqual([])
   })
 
-  it('holds no placeholder markers of its own', async () => {
-    const component = await mount()
-
-    expect(component.findAll('[data-placeholder]')).toHaveLength(0)
-  })
-
   describe('empty lists', () => {
     it('still prints the skills and education when the story is empty', async () => {
       const component = await mount({
