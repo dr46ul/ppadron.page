@@ -19,7 +19,7 @@ export interface Profile {
   name: string
   /** Pavel's role, shown small next to the name. */
   headline: string
-  /** A sharper hook under the headline. */
+  /** A sharper hook under the headline. The link preview shows it too: run `pnpm og` after a change. */
   tagline: string
   location: string
   /** Two or three lines. Who Pavel works with and why a client should keep reading. */

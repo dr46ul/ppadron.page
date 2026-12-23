@@ -232,6 +232,41 @@ describe('the build', () => {
   })
 })
 
+describe('the link preview', () => {
+  it('serves every image the pages name, at the size they give', async () => {
+    const pages = [
+      parse(await $fetch<string>('/')),
+      spanish,
+    ]
+    const contents = (page: ReturnType<typeof parse>, property: string) => [
+      ...page.querySelectorAll(`meta[property="${property}"]`),
+    ].map(meta => meta.getAttribute('content')!)
+    const named = pages.flatMap((page) => {
+      const widths = contents(page, 'og:image:width')
+      const heights = contents(page, 'og:image:height')
+      return contents(page, 'og:image').map((url, index) => {
+        const { pathname } = new URL(url)
+        return `${pathname} ${widths[index]}x${heights[index]}`
+      })
+    })
+
+    const served = []
+    for (const path of [
+      '/og-en.png',
+      '/og-square.png',
+      '/og-es.png',
+      '/og-square.png',
+    ]) {
+      const response = await fetch(path)
+      const png = new DataView(await response.arrayBuffer())
+      // A PNG's header holds its width at byte 16 and its height at byte 20.
+      served.push(`${path} ${png.getUint32(16)}x${png.getUint32(20)}`)
+    }
+
+    expect(served).toEqual(named)
+  })
+})
+
 describe('the security headers', () => {
   it('reach every prerendered page', async () => {
     const sent = async (path: string) => {
