@@ -232,6 +232,22 @@ describe('the build', () => {
   })
 })
 
+describe('the security headers', () => {
+  it('reach every prerendered page', async () => {
+    const sent = async (path: string) => {
+      const { headers } = await fetch(path)
+      return [
+        headers.get('content-security-policy'),
+        headers.get('x-content-type-options'),
+      ]
+    }
+    const expected = ['frame-ancestors \'self\'', 'nosniff']
+
+    expect({ en: await sent('/'), es: await sent('/es') })
+      .toEqual({ en: expected, es: expected })
+  })
+})
+
 // The rejection path only: a valid Enquiry would send real mail once `.env` holds a credential.
 describe('the contact route', () => {
   async function post(body: unknown) {
