@@ -51,6 +51,15 @@ export default defineNuxtConfig({
   // The page ships as a CDN file and only `server/api/` runs as a function:
   // see docs/adr/0008-the-page-is-prerendered-only-the-api-is-a-function.md.
   routeRules: {
+    '/**': {
+      headers: {
+        // No limit on scripts, and frames of the site's own allowed: BotID runs
+        // Vercel's challenge from this origin, and what that loads is not
+        // documented. HSTS is missing because Vercel sends it.
+        'Content-Security-Policy': 'frame-ancestors \'self\'',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    },
     '/': { prerender: true },
     '/es': { prerender: true },
   },
