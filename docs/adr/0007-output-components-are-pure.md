@@ -72,8 +72,8 @@ asserts the fixture reaches each output. Everything else is tested by mounting o
 props, which is why the outputs reached 100% coverage at all.
 
 **A test that mounts an output never fakes a session.** There is no session to
-fake: `useSession()` has one caller, and its own tests call it in an empty host
-rather than through `Terminal`. Nor does it fake the translator
+fake: `useSession()` has one caller, and its own tests call it directly rather
+than through `Terminal`. Nor does it fake the translator
 ([ADR-0014](./0014-outputs-read-the-translator-for-their-own-copy.md)).
 
 **The login banner is Content too.** It prints `profile.name`, `profile.headline`

@@ -1,9 +1,10 @@
 /**
- * The Session's state: its Transcript, prompt and history. What a typed line
- * means is `app/utils/shell.ts`'s to say. See
+ * The Transcript, the prompt and its history. What a typed line means is
+ * `app/utils/shell.ts`'s to say. See
  * docs/adr/0004-the-site-is-a-terminal-session.md.
  */
-import type { SessionOutput } from '~/utils/shell'
+import type { Following } from '~/composables/useFollowing'
+import type { SessionOutput, SettingChange } from '~/utils/shell'
 import { complete, interpret, rolePath, tour } from '~/utils/shell'
 
 export interface SessionEntry {
@@ -22,8 +23,17 @@ export interface SessionEntry {
  */
 const SCROLLBACK = 14
 
-/** `blockOf` finds the element an entry is printed in; with none, there is only the foot to scroll to. */
-export function useSession(roleSlugs: string[], blockOf: (id: number) => Element | undefined = () => undefined) {
+export interface SessionOptions<Locale extends string> {
+  roleSlugs: readonly string[]
+  localeCodes: readonly Locale[]
+  /** Takes a line that changes how the Session is shown, not the Transcript. */
+  changeSetting: (setting: SettingChange<Locale>) => void
+  following: Following
+}
+
+export function useSession<Locale extends string>(
+  { roleSlugs, localeCodes, changeSetting, following }: SessionOptions<Locale>,
+) {
   let nextId = 0
 
   function seed(): SessionEntry[] {
@@ -44,49 +54,12 @@ export function useSession(roleSlugs: string[], blockOf: (id: number) => Element
   const historyIndex = ref(-1)
 
   const enquiry = useEnquiry()
-  const theme = useTheme()
-  const i18n = useNuxtApp().$i18n
 
   function read(line: string) {
-    return interpret(line, { roleSlugs, localeCodes: i18n.localeCodes.value })
+    return interpret(line, { roleSlugs, localeCodes })
   }
 
-  function nextLocale() {
-    const codes = i18n.localeCodes.value
-    return codes[(codes.indexOf(i18n.locale.value) + 1) % codes.length]!
-  }
-
-  /**
-   * Follow the output to the foot of the document. The print cascade animates
-   * opacity and transform only, so a block occupies its full height the moment
-   * it renders — one scroll lands correctly and there is nothing to chase.
-   */
-  function scrollToEnd() {
-    window.scrollTo({
-      top: document.body.scrollHeight,
-      behavior: scrollBehavior(),
-    })
-  }
-
-  /**
-   * To the foot of the page, unless the block is taller than the window: the
-   * foot would leave the Visitor at its end, and they would have to scroll back
-   * up to find where it starts.
-   */
-  function scrollToPrinted(id: number) {
-    const block = blockOf(id)
-    const foot = document.body.scrollHeight - window.innerHeight
-    if (block && window.scrollY + block.getBoundingClientRect().top < foot) {
-      block.scrollIntoView({
-        block: 'start',
-        behavior: scrollBehavior(),
-      })
-      return
-    }
-    scrollToEnd()
-  }
-
-  /** Back to the transcript as it loaded. A reset is not an animation. */
+  /** Back to the transcript as it loaded. */
   function reset() {
     entries.value = seed()
     trimmed.value = 0
@@ -95,14 +68,14 @@ export function useSession(roleSlugs: string[], blockOf: (id: number) => Element
     input.value = ''
     enquiry.clear()
 
-    nextTick(() => window.scrollTo({ top: 0, behavior: 'auto' }))
+    following.toTop()
   }
 
   function clear() {
     entries.value = []
     trimmed.value = 0
 
-    nextTick(() => window.scrollTo({ top: 0, behavior: 'auto' }))
+    following.toTop()
   }
 
   function exec(raw: string) {
@@ -128,18 +101,8 @@ export function useSession(roleSlugs: string[], blockOf: (id: number) => Element
       return
     }
 
-    if (reading.kind === 'theme') {
-      if (reading.choice === 'toggle')
-        theme.toggle()
-      else
-        theme.set(reading.choice)
-      return
-    }
-
-    if (reading.kind === 'lang') {
-      i18n.setLocale(reading.locale === 'next'
-        ? nextLocale()
-        : reading.locale)
+    if (reading.kind !== 'print') {
+      changeSetting(reading)
       return
     }
 
@@ -172,7 +135,7 @@ export function useSession(roleSlugs: string[], blockOf: (id: number) => Element
 
     // Twice: once so the blinking cursor is visible while the machine works,
     // and once when the block itself has landed.
-    nextTick(scrollToEnd)
+    following.toFoot()
 
     window.setTimeout(
       () => {
@@ -184,7 +147,7 @@ export function useSession(roleSlugs: string[], blockOf: (id: number) => Element
           return
 
         target.output = output
-        nextTick(() => scrollToPrinted(id))
+        following.toPrinted(id)
       },
       prefersReducedMotion()
         ? 0

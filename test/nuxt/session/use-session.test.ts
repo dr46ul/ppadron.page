@@ -1,12 +1,10 @@
 import type { EnquiryDraft } from '#shared/enquiry'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useContactRoute } from '~~/test/nuxt/contact-route'
-import { hosted } from '~~/test/nuxt/hosted'
-import { loadSpanish } from '~~/test/nuxt/messages'
 
 /**
- * Every test here calls `useSession()` in an empty host, which the theme's
- * mount hook needs, rather than reaching it through `Terminal`'s DOM.
+ * Every test here calls `useSession()` by itself, with the settings and the
+ * window it would move replaced by a record of what it asked them for.
  * `Terminal`'s own tests cover the wiring.
  */
 
@@ -25,6 +23,23 @@ function enquiry(overrides: Partial<EnquiryDraft> = {}): EnquiryDraft {
 /** Slugs the real Content does not have: `useSession` only knows what it is handed. */
 const SLUGS = ['kiln-and-ash', 'kelp-and-tar']
 
+function startSession() {
+  const changeSetting = vi.fn()
+  const moves: string[] = []
+  const session = useSession({
+    roleSlugs: SLUGS,
+    localeCodes: ['en', 'es'],
+    changeSetting,
+    following: {
+      toTop: async () => void moves.push('top'),
+      toFoot: async () => void moves.push('foot'),
+      toPrinted: async id => void moves.push(`block ${id}`),
+    },
+  })
+
+  return { ...session, changeSetting, moves }
+}
+
 describe('useSession', () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -36,7 +51,7 @@ describe('useSession', () => {
 
   describe('exec', () => {
     it('ignores an empty command', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       const before = session.entries.value.length
 
       session.exec('')
@@ -45,7 +60,7 @@ describe('useSession', () => {
     })
 
     it('ignores whitespace on its own', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       const before = session.entries.value.length
 
       session.exec('   \t  ')
@@ -54,7 +69,7 @@ describe('useSession', () => {
     })
 
     it('echoes the command before it has any output', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('help')
 
@@ -66,7 +81,7 @@ describe('useSession', () => {
     })
 
     it('prints what a canonical command asks for', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('cat ~/colophon')
       await vi.runAllTimersAsync()
@@ -75,7 +90,7 @@ describe('useSession', () => {
     })
 
     it('echoes what the visitor typed, not what it resolved to', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('work')
       await vi.runAllTimersAsync()
@@ -84,7 +99,7 @@ describe('useSession', () => {
     })
 
     it('looks for a command it does not have before reporting it', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('sudo rm -rf /')
       await vi.advanceTimersByTimeAsync(299)
@@ -99,7 +114,7 @@ describe('useSession', () => {
 
   describe('reading one Role', () => {
     it('prints Role detail and records which Role it printed', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('cat ~/experience/kelp-and-tar')
       await vi.runAllTimersAsync()
@@ -112,7 +127,7 @@ describe('useSession', () => {
     })
 
     it('opens a Role by slug through the Command, so it echoes and can be recalled', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.openRole('kiln-and-ash')
       await vi.runAllTimersAsync()
@@ -131,7 +146,7 @@ describe('useSession', () => {
     })
 
     it('prints a Role again when it is asked for again, up to the cap', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       for (let i = 0; i < 12; i++) {
         session.exec('cat ~/experience/kiln-and-ash')
@@ -152,7 +167,7 @@ describe('useSession', () => {
 
   describe('the seeded transcript', () => {
     it('opens with the whole tour already printed', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       expect(session.entries.value.map(entry => entry.output)).toEqual([
         'whoami',
@@ -164,13 +179,13 @@ describe('useSession', () => {
     })
 
     it('does not animate what the visitor did not run', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       expect(session.entries.value.every(entry => !entry.animate)).toBe(true)
     })
 
     it('echoes each seeded command by its canonical spelling', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       expect(session.entries.value.map(entry => entry.cmd)).toEqual([
         'whoami',
@@ -182,7 +197,7 @@ describe('useSession', () => {
     })
 
     it('opens with the banner showing and nothing dropped', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       expect(session.trimmed.value).toBe(0)
     })
@@ -198,7 +213,7 @@ describe('useSession', () => {
     }
 
     it('grows up to the cap without dropping anything', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       await overflow(session, 9)
 
@@ -207,7 +222,7 @@ describe('useSession', () => {
     })
 
     it('holds at the cap and counts what it dropped', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       await overflow(session, 12)
 
@@ -216,7 +231,7 @@ describe('useSession', () => {
     })
 
     it('drops the oldest block first', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       await overflow(session, 12)
 
@@ -227,7 +242,7 @@ describe('useSession', () => {
 
   describe('clear', () => {
     it('empties the scrollback', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('clear')
 
@@ -235,7 +250,7 @@ describe('useSession', () => {
     })
 
     it('forgets how many blocks were dropped', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       for (let i = 0; i < 12; i++) {
         session.exec('help')
@@ -247,7 +262,7 @@ describe('useSession', () => {
     })
 
     it('leaves itself in the history', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('clear')
       session.recall(1)
@@ -256,135 +271,39 @@ describe('useSession', () => {
     })
   })
 
-  describe('theme', () => {
-    afterEach(() => {
-      delete document.documentElement.dataset.theme
-      localStorage.clear()
-      clearNuxtState('theme')
-    })
-
-    function painted() {
-      return document.documentElement.dataset.theme
-    }
-
-    it('switches dark to light when run on its own', () => {
-      hosted(useTheme).set('dark')
-
-      hosted(() => useSession(SLUGS)).exec('theme')
-
-      expect(painted()).toBe('teletype')
-    })
-
-    it('switches light back to dark when run on its own', () => {
-      hosted(useTheme).set('light')
-
-      hosted(() => useSession(SLUGS)).exec('theme')
-
-      expect(painted()).toBe('terminal')
-    })
-
+  describe('a line that changes a setting', () => {
     it.each([
-      { named: 'light', shown: 'teletype' },
-      { named: 'dark', shown: 'terminal' },
-    ])('sets $named by name, whichever was showing', ({ named, shown }) => {
-      const session = hosted(() => useSession(SLUGS))
-      const theme = hosted(useTheme)
+      {
+        line: 'theme',
+        setting: { kind: 'theme', choice: 'toggle' },
+      },
+      {
+        line: 'theme light',
+        setting: { kind: 'theme', choice: 'light' },
+      },
+      {
+        line: 'lang',
+        setting: { kind: 'lang', locale: 'next' },
+      },
+      {
+        line: 'lang es',
+        setting: { kind: 'lang', locale: 'es' },
+      },
+    ])('asks for the change named by $line', ({ line, setting }) => {
+      const session = startSession()
 
-      const after = (['dark', 'light'] as const).map((from) => {
-        theme.set(from)
-        session.exec(`theme ${named}`)
-        return painted()
-      })
+      session.exec(line)
 
-      expect(after).toEqual([shown, shown])
+      expect(session.changeSetting.mock.calls).toMatchObject([
+        [setting],
+      ])
     })
 
-    it('prints nothing, because the page changing is the answer', () => {
-      const session = hosted(() => useSession(SLUGS))
-      const before = session.entries.value.length
+    it.each(['theme light', 'lang es'])('prints nothing for `%s`, because the page changing is the answer', async (line) => {
+      const session = startSession()
 
-      session.exec('theme')
-
-      expect(session.entries.value.length).toBe(before)
-    })
-
-    it('leaves itself in the history as typed', () => {
-      const session = hosted(() => useSession(SLUGS))
-
-      session.exec('theme light')
-      session.recall(1)
-
-      expect(session.input.value).toBe('theme light')
-    })
-
-    it('empties the prompt', () => {
-      const session = hosted(() => useSession(SLUGS))
-      session.input.value = 'theme'
-
-      session.exec(session.input.value)
-
-      expect(session.input.value).toBe('')
-    })
-  })
-
-  describe('lang', () => {
-    const i18n = () => useNuxtApp().$i18n
-    type Code = ReturnType<typeof i18n>['locale']['value']
-
-    beforeAll(loadSpanish)
-
-    /** Switches outside the Session, under the faked clock the navigation waits on. */
-    async function switchTo(code: Code) {
-      const switched = i18n().setLocale(code)
+      session.exec(line)
       await vi.runAllTimersAsync()
-      await switched
-    }
-
-    afterEach(async () => {
-      await switchTo('en')
-    })
-
-    /** Runs a command and lets the navigation it starts settle. */
-    async function run(typed: string) {
-      const session = hosted(() => useSession(SLUGS))
-      session.exec(typed)
-      await vi.runAllTimersAsync()
-      return session
-    }
-
-    it('moves to the next Locale when run on its own', async () => {
-      await run('lang')
-
-      expect(i18n().locale.value).toBe('es')
-    })
-
-    it('comes back round to the first Locale from the last', async () => {
-      await switchTo('es')
-
-      await run('lang')
-
-      expect(i18n().locale.value).toBe('en')
-    })
-
-    it.each(['es', 'en'] as const)('sets %s by its code, whichever was showing', async (code) => {
-      const after = []
-      for (const from of ['en', 'es'] as const) {
-        await switchTo(from)
-        await run(`lang ${code}`)
-        after.push(i18n().locale.value)
-      }
-
-      expect(after).toEqual([code, code])
-    })
-
-    it('goes to the Locale\'s own URL', async () => {
-      await run('lang es')
-
-      expect(useRoute().path).toBe('/es')
-    })
-
-    it('prints nothing, because the page changing is the answer', async () => {
-      const session = await run('lang')
 
       expect(session.entries.value.map(entry => entry.output)).toEqual([
         'whoami',
@@ -395,17 +314,28 @@ describe('useSession', () => {
       ])
     })
 
-    it('leaves itself in the history as typed', async () => {
-      const session = await run('lang es')
+    it.each(['theme light', 'lang es'])('leaves `%s` in the history as typed', (line) => {
+      const session = startSession()
+
+      session.exec(line)
       session.recall(1)
 
-      expect(session.input.value).toBe('lang es')
+      expect(session.input.value).toBe(line)
+    })
+
+    it('empties the prompt', () => {
+      const session = startSession()
+      session.input.value = 'theme'
+
+      session.exec(session.input.value)
+
+      expect(session.input.value).toBe('')
     })
   })
 
   describe('recognising', () => {
     it('knows a line it would act on or print an answer to, and no other', () => {
-      const { recognises } = hosted(() => useSession(SLUGS))
+      const { recognises } = startSession()
 
       expect([
         'whoami',
@@ -425,7 +355,7 @@ describe('useSession', () => {
 
   describe('reset', () => {
     it('puts the transcript back as it loaded', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('help')
       await vi.runAllTimersAsync()
@@ -442,7 +372,7 @@ describe('useSession', () => {
     })
 
     it('forgets how many blocks were dropped', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       for (let i = 0; i < 12; i++) {
         session.exec('help')
@@ -454,7 +384,7 @@ describe('useSession', () => {
     })
 
     it('leaves no trace of itself in the history', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('whoami')
       session.exec('reset')
@@ -464,7 +394,7 @@ describe('useSession', () => {
     })
 
     it('empties a part-typed prompt', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.input.value = 'sudo '
       session.exec('reset')
@@ -473,7 +403,7 @@ describe('useSession', () => {
     })
 
     it('throws away the Enquiry draft and its state', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.enquiry.edit(enquiry())
       await session.enquiry.submit()
@@ -489,7 +419,7 @@ describe('useSession', () => {
 
   describe('the enquiry form', () => {
     it('stays a singleton however often it is run', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.exec('mail pavel')
       await vi.runAllTimersAsync()
@@ -504,7 +434,7 @@ describe('useSession', () => {
     })
 
     it('reopens on a clean slate after a sent Enquiry', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.enquiry.edit(enquiry())
       await session.enquiry.submit()
@@ -521,7 +451,7 @@ describe('useSession', () => {
     })
 
     it('keeps what the visitor had already typed', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.enquiry.edit(enquiry({ message: 'half a thought' }))
       session.exec('mail pavel')
@@ -533,14 +463,14 @@ describe('useSession', () => {
 
   describe('completion', () => {
     it('offers the path of a Role it was handed', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       session.input.value = 'cat ~/experience/ke'
 
       expect(session.completion.value).toBe('cat ~/experience/kelp-and-tar')
     })
 
     it('follows the prompt as it is typed', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       session.input.value = 'reco'
       const before = session.completion.value
 
@@ -550,7 +480,7 @@ describe('useSession', () => {
     })
 
     it('leaves the prompt alone until it is applied', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       session.input.value = 'reco'
 
       expect({ completion: session.completion.value, input: session.input.value })
@@ -560,7 +490,7 @@ describe('useSession', () => {
 
   describe('recall', () => {
     function withHistory() {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       session.exec('whoami')
       session.exec('help')
 
@@ -568,7 +498,7 @@ describe('useSession', () => {
     }
 
     it('has nothing to recall on a fresh session', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       session.recall(1)
 
@@ -635,7 +565,7 @@ describe('useSession', () => {
     }
 
     it('prints without a think delay', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       prefersReducedMotion(true)
 
       // Even `help`, the quickest command, normally takes a beat.
@@ -646,100 +576,49 @@ describe('useSession', () => {
     })
 
     it('asks the visitor, rather than assuming', () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
       const matchMedia = prefersReducedMotion(true)
 
       session.exec('help')
 
       expect(matchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')
     })
-
-    it('jumps to the foot of the output instead of gliding', async () => {
-      const session = hosted(() => useSession(SLUGS))
-      prefersReducedMotion(true)
-      const scrollTo = vi.fn()
-      vi.stubGlobal('scrollTo', scrollTo)
-
-      session.exec('help')
-      await vi.runAllTimersAsync()
-
-      expect(scrollTo).toHaveBeenCalledWith(
-        expect.objectContaining({ behavior: 'auto' }),
-      )
-    })
-
-    it('glides when the visitor has not asked it not to', async () => {
-      const session = hosted(() => useSession(SLUGS))
-      prefersReducedMotion(false)
-      const scrollTo = vi.fn()
-      vi.stubGlobal('scrollTo', scrollTo)
-
-      session.exec('help')
-      await vi.runAllTimersAsync()
-
-      expect(scrollTo).toHaveBeenCalledWith(
-        expect.objectContaining({ behavior: 'smooth' }),
-      )
-    })
   })
 
   describe('following the output', () => {
-    afterEach(() => {
-      vi.restoreAllMocks()
-      vi.unstubAllGlobals()
-    })
+    it('goes to the foot for the echo, then to the block once it has printed', async () => {
+      const session = startSession()
 
-    /**
-     * A page 5000px tall seen through an 800px window, so its foot is reached
-     * at 4200. `top` is where the printed block starts on that page.
-     */
-    async function printBlockAt(top: number) {
-      const block = document.createElement('div')
-      const session: ReturnType<typeof useSession> = hosted(() => useSession(SLUGS, id => id === session.entries.value.at(-1)!.id
-        ? block
-        : undefined))
-      vi.spyOn(document.body, 'scrollHeight', 'get').mockReturnValue(5000)
-      vi.stubGlobal('innerHeight', 800)
-      const scrollTo = vi.fn()
-      vi.stubGlobal('scrollTo', scrollTo)
-
-      session.exec('ls ~/experience')
-      vi.spyOn(block, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({ y: top, height: 5000 - top }))
-      const scrollIntoView = vi.spyOn(block, 'scrollIntoView').mockImplementation(() => {})
+      session.exec('help')
+      const echoed = [...session.moves]
       await vi.runAllTimersAsync()
 
-      return {
-        landedOnTop: scrollIntoView.mock.calls,
-        lastScrollTo: scrollTo.mock.calls.at(-1),
-      }
-    }
-
-    it('lands on the top of a block taller than the window, so it reads from its start', async () => {
-      expect(await printBlockAt(1000)).toEqual({
-        landedOnTop: [
-          [
-            { block: 'start', behavior: 'smooth' },
-          ],
-        ],
-        lastScrollTo: [
-          { top: 5000, behavior: 'smooth' },
-        ],
+      expect({ echoed, printed: session.moves }).toEqual({
+        echoed: ['foot'],
+        printed: ['foot', `block ${session.entries.value.at(-1)!.id}`],
       })
     })
 
-    it('follows a block that fits to the foot of the page', async () => {
-      expect(await printBlockAt(4500)).toEqual({
-        landedOnTop: [],
-        lastScrollTo: [
-          { top: 5000, behavior: 'smooth' },
-        ],
-      })
+    it.each(['clear', 'reset'])('goes back to the top on `%s`', (line) => {
+      const session = startSession()
+
+      session.exec(line)
+
+      expect(session.moves).toEqual(['top'])
+    })
+
+    it.each(['theme', 'lang'])('stays where it is on `%s`', (line) => {
+      const session = startSession()
+
+      session.exec(line)
+
+      expect(session.moves).toEqual([])
     })
   })
 
   describe('a block dropped while the machine is still thinking', () => {
     it('prints nothing and does not fall over', async () => {
-      const session = hosted(() => useSession(SLUGS))
+      const session = startSession()
 
       // Fifteen: enough overflow to drop the slow command before its timer fires.
       session.exec('cat ~/recommendations')
