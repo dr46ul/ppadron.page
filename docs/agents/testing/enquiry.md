@@ -16,8 +16,10 @@ What follows from the route being real:
 - **The route's own 400 is out of `useEnquiry`'s reach**, because the composable
   refuses a bad draft before it posts. `test/nuxt/contact-route.test.ts` posts one
   with a direct `$fetch`.
-- **A new server auto-import in the route needs a line in the helper**, which puts
-  each one on the global because the nuxt runtime has none of Nitro's.
+- **The route imports what it uses by name**, from `h3` and `~~/server/utils`,
+  because the nuxt runtime has none of Nitro's auto-imports. One left out fails as
+  `… is not defined`, except `createError`: Nuxt has its own, as it has
+  `useRuntimeConfig`, so the tests pass on the wrong one.
 
 **BotID is a stand-in throughout the `nuxt` project**, through aliases in
 `vitest.config.ts` to `test/nuxt/botid.ts`. Every Enquiry passes as a person's; for

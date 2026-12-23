@@ -1,8 +1,6 @@
 import { registerEndpoint } from '@nuxt/test-utils/runtime'
-import { createError, defineEventHandler, readBody } from 'h3'
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest'
-import { isSentByBot } from '~~/server/utils/is-sent-by-bot'
-import { sendEnquiry } from '~~/server/utils/send-enquiry'
+import contactRoute from '~~/server/api/contact.post'
 
 /**
  * The real contact route is the endpoint; only BotID (./botid.ts) and the
@@ -15,26 +13,12 @@ export function useContactRoute() {
   const resend: Resend = vi.fn<typeof fetch>()
   let local: typeof fetch
 
-  beforeAll(async () => {
+  beforeAll(() => {
     local = globalThis.fetch
-
-    // The route's first line runs at import, so `defineEventHandler` must exist
-    // before it loads.
-    vi.stubGlobal('defineEventHandler', defineEventHandler)
-
-    const { default: route } = await import('~~/server/api/contact.post')
-    registerEndpoint('/api/contact', route)
+    registerEndpoint('/api/contact', contactRoute)
   })
 
   beforeEach(() => {
-    // The nuxt runtime has none of Nitro's server auto-imports. These are looked
-    // up as the route runs, and a file's own `vi.unstubAllGlobals()` would take
-    // them away, so they are put back before every test.
-    vi.stubGlobal('readBody', readBody)
-    vi.stubGlobal('createError', createError)
-    vi.stubGlobal('isSentByBot', isSentByBot)
-    vi.stubGlobal('sendEnquiry', sendEnquiry)
-
     resend.mockReset()
     resend.mockImplementation(async () => new Response('{}', { status: 200 }))
     // The test runtime's `$fetch` reaches `registerEndpoint` through the global

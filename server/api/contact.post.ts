@@ -1,3 +1,8 @@
+// Named rather than left to Nitro's auto-imports, which the test runtime lacks.
+// `useRuntimeConfig` works in both: Nuxt has its own.
+import { createError, defineEventHandler, readBody } from 'h3'
+import { isSentByBot } from '~~/server/utils/is-sent-by-bot'
+import { sendEnquiry } from '~~/server/utils/send-enquiry'
 import { parseEnquiry } from '#shared/enquiry'
 
 /**
