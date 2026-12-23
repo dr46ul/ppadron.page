@@ -63,6 +63,38 @@ on it. It refuses when anything would be lost, and names what: a commit in no
 merged PR, a changed or untracked file, or an ignored one that no tool writes
 again, such as `.env`.
 
+`<name>` is the folder under `.worktrees/`, not the branch, and the command works
+from any checkout. For a merged PR (paths shortened here):
+
+```console
+$ pnpm worktree:done error-page
+Removed …/.worktrees/error-page and feat/error-page.
+main is at 635e710 feat: make the error page look like the Session (#241)
+```
+
+If the PR is still open, nothing is touched:
+
+```console
+$ pnpm worktree:done error-page
+Left …/.worktrees/error-page alone:
+- no merged PR from feat/error-page
+```
+
+A commit made after the merge is refused too, as
+`<commit> is in no merged PR from feat/error-page (#241)`.
+
+So are files that exist only there, listed the way
+`git status --porcelain --ignored` prints them (`??` untracked, ` M` changed,
+`!!` ignored). Move or delete them, then run it again:
+
+```console
+$ pnpm worktree:done error-page
+Left …/.worktrees/error-page alone:
+- it holds files that are nowhere else:
+  ?? notes.md
+  !! .env
+```
+
 `git worktree list` shows what exists. For a worktree that never had a PR, look
 at what it holds first, then `git worktree remove --force .worktrees/<name>`.
 `git worktree prune` clears entries whose directory is already gone.
