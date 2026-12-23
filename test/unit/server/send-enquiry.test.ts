@@ -15,7 +15,7 @@ const delivery = {
   from: 'enquiries@ppadron.example',
 }
 
-/** Why the real `fetch` stubs where `$fetch` does not: docs/agents/testing.md. */
+/** Why the real `fetch` stubs where `$fetch` does not: docs/agents/testing/enquiry.md. */
 let send: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
