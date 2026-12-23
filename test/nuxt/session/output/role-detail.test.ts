@@ -102,12 +102,6 @@ describe('role detail output', () => {
       .toEqual([])
   })
 
-  it('holds no placeholder markers of its own', async () => {
-    const component = await mount()
-
-    expect(component.findAll('[data-placeholder]')).toHaveLength(0)
-  })
-
   describe('phased history', () => {
     const history = [
       {

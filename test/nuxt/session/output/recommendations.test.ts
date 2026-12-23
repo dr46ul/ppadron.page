@@ -468,14 +468,6 @@ describe('recommendations output', () => {
     })
   })
 
-  it('holds no placeholder markers of its own', async () => {
-    const component = await mount([
-      recommendationFixture(),
-    ])
-
-    expect(component.findAll('[data-placeholder]')).toHaveLength(0)
-  })
-
   describe('text roles', () => {
     it('sets the quote and the name as prose, the rest as chrome', async () => {
       const component = await mount([

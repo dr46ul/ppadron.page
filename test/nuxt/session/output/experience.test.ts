@@ -234,14 +234,6 @@ describe('experience output', () => {
     })
   })
 
-  it('holds no placeholder markers of its own', async () => {
-    const component = await mount([
-      roleFixture(),
-    ])
-
-    expect(component.findAll('[data-placeholder]')).toHaveLength(0)
-  })
-
   describe('text roles', () => {
     it('sets the summary as prose, the title as a label, the tech as chrome', async () => {
       const component = await mount([

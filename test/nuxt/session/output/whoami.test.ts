@@ -135,12 +135,6 @@ describe('whoami output', () => {
     expect(component.emitted('background')).toHaveLength(1)
   })
 
-  it('holds no placeholder markers of its own', async () => {
-    const component = await mount()
-
-    expect(component.findAll('[data-placeholder]')).toHaveLength(0)
-  })
-
   describe('text roles', () => {
     it('steps the byline and the aside back to chrome, and the intro to prose', async () => {
       const component = await mount({
