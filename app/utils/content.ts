@@ -11,7 +11,7 @@ import { profileTechnology, roleTechnology } from '#data/technology'
 
 /** What the site says about Pavel, in one Locale. */
 export interface Content {
-  code: string
+  code: ReturnType<typeof written>[number]['code']
   profile: Profile
   roles: Role[]
   /** The same in every Locale: a quote is printed as its author wrote it. */
@@ -25,8 +25,8 @@ export interface Content {
  */
 export function written() {
   return [
-    { code: 'en', profile: enProfile, roles: enRoles },
-    { code: 'es', profile: esProfile, roles: esRoles },
+    { code: 'en' as const, profile: enProfile, roles: enRoles },
+    { code: 'es' as const, profile: esProfile, roles: esRoles },
   ]
 }
 

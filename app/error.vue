@@ -42,24 +42,20 @@ const english = {
 /** The Messages in the address's Locale, or `undefined` when any of them cannot be had. */
 async function translated() {
   try {
-    const { loadLocaleMessages, localeCodes, t, te } = useI18n()
-    const locale = localeCodes.value.find(known => known === code)
-    if (!locale)
-      return undefined
-
-    const complete = () => ['error.missing', 'error.broken', 'error.home'].every(key => te(key, locale))
+    const { loadLocaleMessages, t, te } = useI18n()
+    const complete = () => ['error.missing', 'error.broken', 'error.home'].every(key => te(key, code))
     // The server has only English here, because the address it renders at names
     // no Locale. In a browser that has them, a fetch would hold up the way home.
     if (!complete())
-      await loadLocaleMessages(locale)
+      await loadLocaleMessages(code)
     if (!complete())
       return undefined
 
     return {
-      language: locale,
-      missing: t('error.missing', {}, { locale }),
-      broken: t('error.broken', {}, { locale }),
-      home: t('error.home', {}, { locale }),
+      language: code,
+      missing: t('error.missing', {}, { locale: code }),
+      broken: t('error.broken', {}, { locale: code }),
+      home: t('error.home', {}, { locale: code }),
     }
   }
   catch {
