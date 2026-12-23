@@ -45,11 +45,21 @@ may also read the translator for its own Interface copy; Content and the
 session are still off limits._
 
 **The Prompt bar is held to the same rule**, though no Command prints it: it
-takes the Commands, the availability, the prompt as `v-model` and the
-`completion` Tab would apply, and emits `run` and `recall`. It also exposes
+takes the prompt as `v-model` and the `completion` Tab would apply, and emits
+`run`, `recall` and `openPalette`. It also exposes
 `focus()`, because `Terminal` puts the caret back when its dead space is
 clicked and no longer owns the input. Focus is the one thing a pure module may
 expose; anything else it needs from the session arrives as a prop.
+
+**So is the Command palette.** `Terminal` renders it beside the Prompt bar, not
+through it, and hands it the Commands, the meta commands, `recognises`, the
+theme and the Locale. Like the Prompt bar, it reads the translator for its own
+Interface copy
+([ADR-0014](./0014-outputs-read-the-translator-for-their-own-copy.md)).
+_Amended:_ the Prompt bar used to hold the palette, so half of its interface was
+props it only passed on. `Terminal` holds whether the palette is open, because
+the button that opens it is in the Prompt bar; the palette listens for ⌘K /
+Ctrl+K itself.
 
 **Props carry Content only.** Interface copy — "command not found", "sending…",
 the Help hints — stays in the component that speaks it and never arrives as a

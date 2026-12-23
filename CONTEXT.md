@@ -70,7 +70,7 @@ that walks its own items by key does it only while one of them has focus.
 _Avoid_: Footer, command bar, nav
 
 **Command palette**:
-The modal the Prompt bar opens, from its button or ⌘K / Ctrl+K: every Command
+The modal opened from the Prompt bar's button or by ⌘K / Ctrl+K: every Command
 that takes no argument and every meta command, each beside what it does, then
 the theme choice (light, dark, or follow the system) and the language choice,
 which switches the Locale. Typing in it narrows the list; Enter runs the

@@ -1,9 +1,8 @@
 <script lang="ts" setup>
 /**
- * Every Command and meta command, opened over the Session from the Prompt bar.
- * The Prompt bar shows none of them itself, so this is the way in for a Visitor
- * who does not know `help` exists: what each one does is printed beside it, the
- * way `help` prints it.
+ * Every Command and meta command, opened by ⌘K / Ctrl+K or by whoever holds
+ * `open`. The Prompt bar shows none of them, so each is printed beside what it
+ * does, for a Visitor who does not know `help` exists.
  */
 import type { ThemeChoice } from '#shared/theme'
 import type { MetaCommand, SessionCommand } from '~/utils/shell'
@@ -122,10 +121,20 @@ watch(open, (isOpen) => {
     dialog.value!.close()
 }, { flush: 'post' })
 
+function openOnShortcut(event: KeyboardEvent) {
+  if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey))
+    return
+
+  event.preventDefault()
+  open.value = true
+}
+
 onMounted(() => {
   if (open.value)
     show()
+  document.addEventListener('keydown', openOnShortcut)
 })
+onBeforeUnmount(() => document.removeEventListener('keydown', openOnShortcut))
 </script>
 
 <template>

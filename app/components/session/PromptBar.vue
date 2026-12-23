@@ -1,19 +1,10 @@
 <script lang="ts" setup>
 /**
- * The working line at the foot of the Session: the prompt, and a labelled
- * button that opens every Command in the palette. The Commands are not laid
- * out here, because a bar that shows each one grows with each one added and
- * buries the Session on a phone. The label is the way in for a Visitor who
- * does not know `help` exists. See docs/adr/0012-commands-open-in-a-palette.md.
+ * The prompt, and a labelled button that asks for the palette. The Commands are
+ * not laid out here: a bar that shows each one buries the Session on a phone.
+ * See docs/adr/0012-commands-open-in-a-palette.md.
  */
-import type { ThemeChoice } from '#shared/theme'
-import type { MetaCommand, SessionCommand } from '~/utils/shell'
-
 const props = defineProps<{
-  commands: SessionCommand[]
-  metaCommands: MetaCommand[]
-  /** Whether the session would run what was typed. */
-  recognises: (typed: string) => boolean
   /** What Tab would turn the prompt into, if anything. */
   completion?: string
 }>()
@@ -21,37 +12,23 @@ const props = defineProps<{
 const emit = defineEmits<{
   run: [cmd: string]
   recall: [offset: 1 | -1]
+  openPalette: []
 }>()
 
 const typed = defineModel<string>({ required: true })
 
-const theme = defineModel<ThemeChoice>('theme', { required: true })
-
-const locale = defineModel<string>('locale', { required: true })
-
-const paletteOpen = ref(false)
-
 /**
- * The prerendered page cannot know the Visitor's keyboard, so it guesses Apple
- * and corrects itself once mounted.
+ * How the button names the shortcut the palette listens for. The prerendered
+ * page cannot know the Visitor's keyboard, so it guesses Apple and corrects
+ * itself once mounted.
  */
 const modifier = ref('⌘')
-
-function openOnShortcut(event: KeyboardEvent) {
-  if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey))
-    return
-
-  event.preventDefault()
-  paletteOpen.value = true
-}
 
 onMounted(() => {
   modifier.value = /Mac|iPhone|iPad/.test(navigator.platform)
     ? '⌘'
     : 'ctrl'
-  document.addEventListener('keydown', openOnShortcut)
 })
-onBeforeUnmount(() => document.removeEventListener('keydown', openOnShortcut))
 
 const prompt = useTemplateRef<HTMLInputElement>('prompt')
 
@@ -153,7 +130,7 @@ defineExpose({
         data-commands
         aria-haspopup="dialog"
         class="btn btn-outline btn-accent btn-sm border-edge text-muted hover:border-accent hover:text-accent-content text-meta ml-auto shrink-0 gap-2 px-2.5 font-normal"
-        @click="paletteOpen = true"
+        @click="emit('openPalette')"
       >
         <svg
           aria-hidden="true"
@@ -169,15 +146,5 @@ defineExpose({
         </span>
       </button>
     </form>
-
-    <SessionCommandPalette
-      v-model:open="paletteOpen"
-      v-model:theme="theme"
-      v-model:locale="locale"
-      :commands
-      :meta-commands
-      :recognises
-      @run="emit('run', $event)"
-    />
   </div>
 </template>
