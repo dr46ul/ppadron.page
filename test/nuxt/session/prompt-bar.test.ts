@@ -1,54 +1,19 @@
-import type { ThemeChoice } from '#shared/theme'
-import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { en } from '~~/test/nuxt/messages'
 import { missingClasses } from '~~/test/nuxt/missing-classes'
-import CommandPalette from '~/components/session/CommandPalette.vue'
 import PromptBar from '~/components/session/PromptBar.vue'
-
-/**
- * Commands the real Content cannot supply, so nothing here can go green off
- * the component's own markup or the real command list.
- */
-const commands: SessionCommand[] = [
-  {
-    cmd: 'cat ~/vault',
-    output: 'whoami',
-    think: 0,
-  },
-  {
-    cmd: 'ls ~/kiln',
-    output: 'experience',
-    think: 0,
-  },
-]
-
-const metaCommands: MetaCommand[] = [
-  { cmd: 'clear' },
-]
-
-function recognises(typed: string) {
-  return typed === 'kiln --hot'
-}
 
 function mount(props: {
   modelValue?: string
   completion?: string
-  theme?: ThemeChoice
-  locale?: string
 } = {}) {
   return mountSuspended(PromptBar, {
     attachTo: document.body,
     props: {
-      commands,
-      metaCommands,
-      recognises,
       modelValue: '',
-      theme: 'system',
-      locale: 'en',
       ...props,
     },
   })
@@ -93,31 +58,10 @@ function press(component: Mounted, init: KeyboardEventInit) {
   return event
 }
 
-/** A shortcut pressed with focus anywhere, so it reaches the document. */
-function chord(init: KeyboardEventInit) {
-  const event = new KeyboardEvent('keydown', {
-    bubbles: true,
-    cancelable: true,
-    ...init,
-  })
-  document.body.dispatchEvent(event)
-  return event
-}
-
 function commandsButton(component: Mounted) {
   return component.find('[data-commands]')
 }
 
-function palette(component: Mounted) {
-  return component.findComponent(CommandPalette)
-}
-
-function isOpen(component: Mounted) {
-  return palette(component).find<HTMLDialogElement>('dialog').element.open
-}
-
-// Each one listens on the document for the shortcut, so one left mounted would
-// answer a chord meant for the next.
 enableAutoUnmount(afterEach)
 
 describe('prompt bar', () => {
@@ -150,58 +94,12 @@ describe('prompt bar', () => {
         .toEqual([])
     })
 
-    it('opens the palette', async () => {
+    it('asks for the palette', async () => {
       const component = await mount()
 
       await commandsButton(component).trigger('click')
 
-      expect(isOpen(component)).toBe(true)
-    })
-  })
-
-  describe('the shortcut', () => {
-    it.each(['metaKey', 'ctrlKey'])('opens the palette on K with %s, and keeps the browser from taking it', async (modifier) => {
-      const component = await mount()
-
-      const event = chord({ key: 'k', [modifier]: true })
-      await nextTick()
-
-      expect({
-        open: isOpen(component),
-        prevented: event.defaultPrevented,
-      })
-        .toEqual({ open: true, prevented: true })
-    })
-
-    it.each([
-      [
-        'K alone',
-        { key: 'k' },
-      ],
-      [
-        'another key with the modifier',
-        { key: 'j', metaKey: true },
-      ],
-    ])('leaves %s alone', async (_, init) => {
-      const component = await mount()
-
-      const event = chord(init)
-      await nextTick()
-
-      expect({
-        open: isOpen(component),
-        prevented: event.defaultPrevented,
-      })
-        .toEqual({ open: false, prevented: false })
-    })
-
-    it('stops listening once the prompt bar is gone', async () => {
-      const component = await mount()
-      component.unmount()
-
-      const event = chord({ key: 'k', metaKey: true })
-
-      expect(event.defaultPrevented).toBe(false)
+      expect(component.emitted('openPalette')).toHaveLength(1)
     })
 
     it.each([
@@ -212,76 +110,6 @@ describe('prompt bar', () => {
       const component = await mount()
 
       expect(commandsButton(component).find('[data-modifier]').text()).toBe(named)
-    })
-  })
-
-  describe('the palette', () => {
-    it('lets it shut, so the button can open it again', async () => {
-      const component = await mount()
-      await commandsButton(component).trigger('click')
-
-      palette(component).find<HTMLDialogElement>('dialog').element.close()
-      await nextTick()
-      await commandsButton(component).trigger('click')
-
-      expect(isOpen(component)).toBe(true)
-    })
-
-    it('hands it every command and meta command', async () => {
-      const component = await mount()
-
-      expect({
-        commands: palette(component).props('commands'),
-        metaCommands: palette(component).props('metaCommands'),
-      }).toEqual({ commands, metaCommands })
-    })
-
-    it('hands it what the session would run', async () => {
-      const component = await mount()
-
-      expect(palette(component).props('recognises')).toBe(recognises)
-    })
-
-    it('runs the command picked in it', async () => {
-      const component = await mount()
-
-      palette(component).vm.$emit('run', 'ls ~/kiln')
-
-      expect(component.emitted('run')).toEqual([
-        ['ls ~/kiln'],
-      ])
-    })
-
-    it('shows it the theme chosen', async () => {
-      const component = await mount({ theme: 'dark' })
-
-      expect(palette(component).props('theme')).toBe('dark')
-    })
-
-    it('reports a theme chosen in it', async () => {
-      const component = await mount()
-
-      palette(component).vm.$emit('update:theme', 'light')
-
-      expect(component.emitted('update:theme')).toEqual([
-        ['light'],
-      ])
-    })
-
-    it('shows it the Locale in use', async () => {
-      const component = await mount({ locale: 'es' })
-
-      expect(palette(component).props('locale')).toBe('es')
-    })
-
-    it('reports a Locale chosen in it', async () => {
-      const component = await mount()
-
-      palette(component).vm.$emit('update:locale', 'es')
-
-      expect(component.emitted('update:locale')).toEqual([
-        ['es'],
-      ])
     })
   })
 

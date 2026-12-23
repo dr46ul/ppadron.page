@@ -61,6 +61,8 @@ const tty = 'ttys002'
 
 const promptBar = useTemplateRef('promptBar')
 
+const paletteOpen = ref(false)
+
 const theme = useTheme()
 
 const themeChoice = computed({
@@ -278,14 +280,20 @@ function focusPrompt(event: MouseEvent) {
     <SessionPromptBar
       ref="promptBar"
       v-model="input"
+      :completion
+      @run="exec"
+      @recall="recall"
+      @open-palette="paletteOpen = true"
+    />
+
+    <SessionCommandPalette
+      v-model:open="paletteOpen"
       v-model:theme="themeChoice"
       v-model:locale="localeChoice"
       :commands
       :meta-commands
       :recognises
-      :completion
       @run="exec"
-      @recall="recall"
     />
 
     <SessionFooter :profile :year />

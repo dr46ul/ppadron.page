@@ -125,6 +125,8 @@ async function mountTerminal() {
   }
 }
 
+type Session = Awaited<ReturnType<typeof mountTerminal>>
+
 describe('terminal', () => {
   beforeEach(() => {
     // The banner stamps the session with the time it was built, so the clock
@@ -220,7 +222,7 @@ describe('terminal', () => {
   })
 
   describe('the hint on an empty Transcript', () => {
-    const hint = (session: Awaited<ReturnType<typeof mountTerminal>>) =>
+    const hint = (session: Session) =>
       session.component.find('[data-empty-hint]')
 
     it('is not there while the Transcript has blocks', async () => {
@@ -664,7 +666,7 @@ describe('terminal', () => {
     })
 
     describe('from the Experience list', () => {
-      function row(session: Awaited<ReturnType<typeof mountTerminal>>) {
+      function row(session: Session) {
         return session.output('ls ~/experience').get('button')
       }
 
@@ -718,11 +720,34 @@ describe('terminal', () => {
     })
   })
 
-  describe('what it hands the prompt bar', () => {
+  describe('the palette', () => {
+    const dialog = (session: Session) =>
+      session.component.find<HTMLDialogElement>('dialog').element
+
+    it('opens from the prompt bar\'s button', async () => {
+      const session = await mountTerminal()
+
+      await session.promptBar().find('[data-commands]').trigger('click')
+
+      expect(dialog(session).open).toBe(true)
+    })
+
+    it('opens again after the browser has shut it', async () => {
+      const session = await mountTerminal()
+      const button = session.promptBar().find('[data-commands]')
+      await button.trigger('click')
+
+      dialog(session).close()
+      await session.component.vm.$nextTick()
+      await button.trigger('click')
+
+      expect(dialog(session).open).toBe(true)
+    })
+
     it('lists every command and every meta command in the palette, the theme and the language as rows of their own', async () => {
-      const { promptBar } = await mountTerminal()
-      const listed = promptBar()
-        .findAll('[role="option"] [data-cmd]')
+      const { component } = await mountTerminal()
+      const listed = component
+        .findAll('dialog [role="option"] [data-cmd]')
         .map(cmd => cmd.text())
 
       expect(listed).toEqual([
@@ -740,14 +765,6 @@ describe('terminal', () => {
       expect(session.entries().at(-1)!.text()).toContain(en.commands.help)
     })
 
-    it('runs what the visitor types at it', async () => {
-      const session = await mountTerminal()
-
-      await session.run('help')
-
-      expect(session.output('help').text()).toContain(en.commands.help)
-    })
-
     it('runs a Command typed in full in the palette that it lists no row for', async () => {
       const session = await mountTerminal()
       const find = session.component.find('[role="combobox"]')
@@ -761,10 +778,20 @@ describe('terminal', () => {
 
     it('lists the Background in the palette, but no Role', async () => {
       const session = await mountTerminal()
-      const listed = session.promptBar().findAll('[data-cmd]').map(cmd => cmd.text())
+      const listed = session.component.findAll('dialog [data-cmd]').map(cmd => cmd.text())
 
       expect(listed.filter(cmd => cmd === 'cat ~/about' || cmd.includes('kiln-and-ash')))
         .toEqual(['cat ~/about'])
+    })
+  })
+
+  describe('what it hands the prompt bar', () => {
+    it('runs what the visitor types at it', async () => {
+      const session = await mountTerminal()
+
+      await session.run('help')
+
+      expect(session.output('help').text()).toContain(en.commands.help)
     })
 
     describe('completing on Tab', () => {
@@ -975,8 +1002,6 @@ describe('terminal', () => {
       }))
     }
 
-    type Session = Awaited<ReturnType<typeof mountTerminal>>
-
     function themeRow(session: Session) {
       return session.component.find(`[role="group"][aria-label="${en.palette.theme}"]`)
     }
@@ -1071,8 +1096,6 @@ describe('terminal', () => {
   })
 
   describe('the language', () => {
-    type Session = Awaited<ReturnType<typeof mountTerminal>>
-
     const i18n = () => useNuxtApp().$i18n
 
     /** Found by its buttons, since its label changes language with the page. */

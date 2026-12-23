@@ -1,6 +1,7 @@
 import type { ThemeChoice } from '#shared/theme'
 import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { enableAutoUnmount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
 import { en, fill } from '~~/test/nuxt/messages'
 import CommandPalette from '~/components/session/CommandPalette.vue'
@@ -66,6 +67,21 @@ async function press(component: Mounted, key: string) {
   await find(component).trigger('keydown', { key })
 }
 
+/** The shortcut pressed with focus anywhere, so it reaches the document. */
+function chord(init: KeyboardEventInit) {
+  const event = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    ...init,
+  })
+  document.body.dispatchEvent(event)
+  return event
+}
+
+// Each one listens on the document for the shortcut, so one left mounted would
+// answer a chord meant for the next.
+enableAutoUnmount(afterEach)
+
 describe('command palette', () => {
   describe('opening', () => {
     it('shows itself as a modal while open', async () => {
@@ -94,6 +110,53 @@ describe('command palette', () => {
       await component.setProps({ open: false })
 
       expect(component.find<HTMLDialogElement>('dialog').element.open).toBe(false)
+    })
+  })
+
+  describe('the shortcut', () => {
+    it.each(['metaKey', 'ctrlKey'])('asks to open on K with %s, and keeps the browser from taking it', async (modifier) => {
+      const component = await mount({ open: false })
+
+      const event = chord({ key: 'k', [modifier]: true })
+
+      expect({
+        asked: component.emitted('update:open'),
+        prevented: event.defaultPrevented,
+      }).toEqual({
+        asked: [
+          [true],
+        ],
+        prevented: true,
+      })
+    })
+
+    it.each([
+      [
+        'K alone',
+        { key: 'k' },
+      ],
+      [
+        'another key with the modifier',
+        { key: 'j', metaKey: true },
+      ],
+    ])('leaves %s alone', async (_, init) => {
+      const component = await mount({ open: false })
+
+      const event = chord(init)
+
+      expect({
+        asked: component.emitted('update:open'),
+        prevented: event.defaultPrevented,
+      }).toEqual({ asked: undefined, prevented: false })
+    })
+
+    it('stops listening once the palette is gone', async () => {
+      const component = await mount({ open: false })
+      component.unmount()
+
+      const event = chord({ key: 'k', metaKey: true })
+
+      expect(event.defaultPrevented).toBe(false)
     })
   })
 
