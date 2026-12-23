@@ -57,5 +57,11 @@ modules, every Visitor downloads every Locale. Whether that is acceptable, or
 Content is loaded per Locale instead, depends on a bundle measurement no one has
 made yet.
 
-**A third Locale is translation work, not engineering:** a Message file, a set
-of Content modules and one entry in the module's config.
+**A third Locale is mostly translation work:** a Message file and a set of
+Content modules. The code then names the Locale in four places:
+
+- `i18n.locales` in `nuxt.config.ts`, for its URL and its Message file.
+- `routeRules` in `nuxt.config.ts`, so its page is prerendered. Without the
+  rule a function renders it on every visit, against ADR-0008.
+- `datetimeFormats` in `i18n/i18n.config.ts`, for its dates.
+- `written()` in `app/utils/content.ts`, for its Content.
