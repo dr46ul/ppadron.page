@@ -289,7 +289,7 @@ describe('useSession', () => {
         line: 'lang es',
         setting: { kind: 'lang', locale: 'es' },
       },
-    ])('asks for the change `$line` names', ({ line, setting }) => {
+    ])('asks for the change named by $line', ({ line, setting }) => {
       const session = startSession()
 
       session.exec(line)
