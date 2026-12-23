@@ -24,12 +24,12 @@ function enquiry(overrides: Partial<EnquiryDraft> = {}): EnquiryDraft {
 const SLUGS = ['kiln-and-ash', 'kelp-and-tar']
 
 function startSession() {
-  const change = vi.fn()
+  const changeSetting = vi.fn()
   const moves: string[] = []
   const session = useSession({
     roleSlugs: SLUGS,
     localeCodes: ['en', 'es'],
-    change,
+    changeSetting,
     following: {
       toTop: async () => void moves.push('top'),
       toFoot: async () => void moves.push('foot'),
@@ -37,7 +37,7 @@ function startSession() {
     },
   })
 
-  return { ...session, change, moves }
+  return { ...session, changeSetting, moves }
 }
 
 describe('useSession', () => {
@@ -294,7 +294,7 @@ describe('useSession', () => {
 
       session.exec(line)
 
-      expect(session.change.mock.calls).toMatchObject([
+      expect(session.changeSetting.mock.calls).toMatchObject([
         [setting],
       ])
     })

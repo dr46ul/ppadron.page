@@ -22,7 +22,7 @@ import { COMMANDS, commands, metaCommands } from '~/utils/shell'
 // The Outputs below never pick a Locale's Content; they receive it already in
 // the right language.
 const { d } = useI18n()
-const { theme, locale, localeCodes, change } = useSettings()
+const { theme, locale, localeCodes, changeSetting } = useSettings()
 const content = computed(() => contentFor(locale.value))
 const profile = computed(() => content.value.profile)
 const roles = computed(() => content.value.roles)
@@ -47,7 +47,7 @@ const {
 } = useSession({
   roleSlugs: roles.value.map(role => role.slug),
   localeCodes,
-  change,
+  changeSetting,
   following,
 })
 

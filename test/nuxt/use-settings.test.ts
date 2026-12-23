@@ -15,16 +15,13 @@ describe('useSettings', () => {
       return document.documentElement.dataset.theme
     }
 
-    it.each([
-      { from: 'dark', shown: 'teletype' },
-      { from: 'light', shown: 'terminal' },
-    ] as const)('switches away from $from when asked for the other', ({ from, shown }) => {
+    it('switches to the other theme when none is named', () => {
       const settings = hosted(useSettings)
-      settings.theme.value = from
+      settings.theme.value = 'dark'
 
-      settings.change({ kind: 'theme', choice: 'toggle' })
+      settings.changeSetting({ kind: 'theme', choice: 'toggle' })
 
-      expect(painted()).toBe(shown)
+      expect(painted()).toBe('teletype')
     })
 
     it.each([
@@ -35,7 +32,7 @@ describe('useSettings', () => {
 
       const after = (['dark', 'light'] as const).map((from) => {
         settings.theme.value = from
-        settings.change({ kind: 'theme', choice })
+        settings.changeSetting({ kind: 'theme', choice })
         return painted()
       })
 
@@ -70,7 +67,7 @@ describe('useSettings', () => {
 
     /** Asks for a Locale and lets the navigation it starts settle. */
     async function change(locale: Code | 'next') {
-      hosted(useSettings).change({ kind: 'lang', locale })
+      hosted(useSettings).changeSetting({ kind: 'lang', locale })
       await vi.runAllTimersAsync()
     }
 

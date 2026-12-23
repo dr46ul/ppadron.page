@@ -15,17 +15,12 @@ export function useFollowing() {
       blocks.delete(id)
   }
 
-  /** Only `clear` and `reset` come here, and a reset is not an animation. */
+  /** At once, because emptying or resetting the Transcript is not an animation. */
   async function toTop() {
     await nextTick()
     window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
-  /**
-   * The print cascade animates opacity and transform only, so a block occupies
-   * its full height the moment it renders: one scroll lands correctly and there
-   * is nothing to chase.
-   */
   async function toFoot() {
     await nextTick()
     scrollToFoot()
@@ -59,6 +54,11 @@ export function useFollowing() {
   }
 }
 
+/**
+ * The print cascade animates opacity and transform only, so a block occupies
+ * its full height the moment it renders: one scroll lands correctly and there
+ * is nothing to chase.
+ */
 function scrollToFoot() {
   window.scrollTo({
     top: document.body.scrollHeight,

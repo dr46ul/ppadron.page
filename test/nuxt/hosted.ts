@@ -3,7 +3,7 @@ import { defineComponent } from 'vue'
 
 /**
  * What a composable returns, called inside a mounted component the way
- * `Terminal` calls it: one with a mount hook does nothing but warn outside one.
+ * `Terminal` would call it: one with a mount hook does nothing but warn outside one.
  *
  * @example
  * hosted(useTheme).set('dark')

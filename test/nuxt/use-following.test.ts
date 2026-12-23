@@ -97,10 +97,8 @@ describe('useFollowing', () => {
     })
   })
 
-  it('waits for the page to render before measuring how far its foot is', async () => {
-    const following = useFollowing()
-
-    const landed = following.toFoot()
+  it.each(['toTop', 'toFoot', 'toPrinted'] as const)('waits for the Transcript to render before moving with %s', async (move) => {
+    const landed = useFollowing()[move](7)
     const before = scrollTo.mock.calls.length
     await landed
 

@@ -23,16 +23,16 @@ export interface SessionEntry {
  */
 const SCROLLBACK = 14
 
-export interface SessionSurroundings<Locale extends string> {
+export interface SessionOptions<Locale extends string> {
   roleSlugs: readonly string[]
   localeCodes: readonly Locale[]
-  /** Takes a line that changes the page rather than the Transcript. */
-  change: (setting: SettingChange<Locale>) => void
+  /** Takes a line that changes how the Session is shown, not the Transcript. */
+  changeSetting: (setting: SettingChange<Locale>) => void
   following: Following
 }
 
 export function useSession<Locale extends string>(
-  { roleSlugs, localeCodes, change, following }: SessionSurroundings<Locale>,
+  { roleSlugs, localeCodes, changeSetting, following }: SessionOptions<Locale>,
 ) {
   let nextId = 0
 
@@ -102,7 +102,7 @@ export function useSession<Locale extends string>(
     }
 
     if (reading.kind !== 'print') {
-      change(reading)
+      changeSetting(reading)
       return
     }
 

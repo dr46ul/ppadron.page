@@ -1,8 +1,8 @@
 import type { SettingChange } from '~/utils/shell'
 
 /**
- * What the Visitor can change about the page itself, its theme and its Locale:
- * written directly by the Command palette, and through `change` by a typed line.
+ * How the Session is shown, its theme and its Locale, and the one way to change it:
+ * written directly by the Command palette, and through `changeSetting` by a typed line.
  */
 export function useSettings() {
   const { choice, set, toggle } = useTheme()
@@ -25,7 +25,7 @@ export function useSettings() {
     return localeCodes[(localeCodes.indexOf(locale.value) + 1) % localeCodes.length]!
   }
 
-  function change(setting: SettingChange<typeof locale.value>) {
+  function changeSetting(setting: SettingChange<typeof locale.value>) {
     if (setting.kind === 'lang') {
       locale.value = setting.locale === 'next'
         ? nextLocale()
@@ -43,6 +43,6 @@ export function useSettings() {
     theme,
     locale,
     localeCodes,
-    change,
+    changeSetting,
   }
 }
