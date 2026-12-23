@@ -4,7 +4,6 @@
     "skills": "Skills"
   },
   "banner": {
-    "byline": "— {name}, {headline}",
     "empty": "Run a command.",
     "lastLogin": "Last login: {date} on {tty}",
     "printed": "Everything below is already printed — read on, or run a command."

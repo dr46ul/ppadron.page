@@ -65,7 +65,6 @@ async function translated() {
 
 const messages = await translated() ?? english
 const { profile } = contentFor(messages.language)
-const byline = `— ${profile.name}, ${profile.headline}`
 const failure = `${props.error.status}: ${props.error.status === 404
   ? messages.missing
   : messages.broken}`
@@ -80,13 +79,7 @@ useHead({
 <template>
   <div class="bg-base-100 text-base-content min-h-screen antialiased">
     <main class="text-machine session-gutter py-10">
-      <SessionBanner>
-        <!-- One line: Vue drops whitespace that holds a line break between
-             two elements, and the space before the byline would go with it. -->
-        <p>
-          <span class="font-semibold">ppadron.page</span> <span class="text-subtle">{{ byline }}</span>
-        </p>
-      </SessionBanner>
+      <SessionBanner :profile />
 
       <SessionEcho :cmd="`cd ${readable(path)}`" />
       <h1 class="text-error mt-5">

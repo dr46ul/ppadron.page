@@ -4,7 +4,6 @@
     "skills": "Habilidades"
   },
   "banner": {
-    "byline": "— {name}, {headline}",
     "empty": "Ejecuta un comando.",
     "lastLogin": "Último acceso: {date} en {tty}",
     "printed": "Todo lo de abajo ya está impreso — sigue leyendo o ejecuta un comando."

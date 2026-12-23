@@ -84,7 +84,14 @@ the Profile's to choose, so a closed availability can say what it likes. The
 machine's own name (`ppadron.page`, `ttys002`, the `Last login` stamp) is
 interface copy: it belongs to the site, not to the Profile.
 
+_Amended:_ `Banner` holds the machine's name itself and prints the rest from the
+`profile` it is handed. `Terminal` also hands it the date of the last login and
+whether the Transcript is empty, and only then does it read the translator, for
+its own Interface copy.
+
 **The error page reads Content as well.** _Amended:_ `app/error.vue` prints the
 banner's name and headline, and Nuxt mounts it in place of the app, so there is
 no `Terminal` above it to hand them down. It calls `contentFor` itself, for the
-Locale in the address, and has no session.
+Locale in the address, and has no session. It hands the banner the Profile
+alone, and the banner then reads no translator, whose failure may be what
+brought the Visitor there.
