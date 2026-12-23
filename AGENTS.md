@@ -22,7 +22,7 @@ House rules the generated code has to satisfy live as one file each under `.agen
 
 ### Testing
 
-Test-first, always: every new component, page, composable or util starts as a failing test, and "covered" means every branch plus the edge cases, with the coverage gate as the floor (100% lines, functions, statements and branches). Three Vitest projects, split by directory: `test/unit` (node), `test/nuxt` (Nuxt runtime), `test/e2e` (built server). Layout, scrolling and focus, which no project can see, are checked with `pnpm look ["<command>"] [--selector <css>] [--freeze <ms>]`, extended rather than worked around with a throwaway script. See `docs/agents/testing.md`.
+Test-first, always: every new component, page, composable or util starts as a failing test, and "covered" means every branch plus the edge cases, with the 100% coverage gate as the floor. Read `docs/agents/testing.md` before writing or changing a test, a route or a page; it says which guide the task needs. No test sees layout, scrolling, focus or colour: check those with `pnpm look ["<command>"]`, extended rather than worked around with a throwaway script. See `docs/agents/testing/browser.md`.
 
 ### Worktrees
 
