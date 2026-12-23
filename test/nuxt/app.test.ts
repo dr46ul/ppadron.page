@@ -68,6 +68,44 @@ describe('the app shell\'s head', () => {
       })))
   })
 
+  // Read in document order: a size or an alt belongs to the image tag before it.
+  it('offers a link preview the page\'s own image, then the square mark', async () => {
+    const square = [
+      ['og:image', 'https://ppadron.page/og-square.png'],
+      ['og:image:type', 'image/png'],
+      ['og:image:width', '630'],
+      ['og:image:height', '630'],
+      ['og:image:alt', 'ppadron.page'],
+    ]
+    const tags = (url: string, alt: string) => ({
+      images: [
+        ['og:image', url],
+        ['og:image:type', 'image/png'],
+        ['og:image:width', '1200'],
+        ['og:image:height', '630'],
+        ['og:image:alt', alt],
+        ...square,
+      ],
+      card: 'summary_large_image',
+      cardImage: url,
+    })
+
+    expect(await headOnEachPage(() => ({
+      images: [
+        ...document.head.querySelectorAll('meta[property^="og:image"]'),
+      ].map(meta => [
+        meta.getAttribute('property'),
+        meta.getAttribute('content'),
+      ]),
+      card: attribute('meta[name="twitter:card"]', 'content'),
+      cardImage: attribute('meta[name="twitter:image"]', 'content'),
+    })))
+      .toEqual({
+        en: tags('https://ppadron.page/og-en.png', `${profile.name}, ${profile.headline}. ${profile.tagline}`),
+        es: tags('https://ppadron.page/og-es.png', `${esProfile.name}, ${esProfile.headline}. ${esProfile.tagline}`),
+      })
+  })
+
   // The module only computes these; the shell has to hand them to the head, and the base URL is ours to configure.
   it('names each page\'s own URL and every Locale\'s alternate', async () => {
     const alternates = [

@@ -12,6 +12,7 @@ render or the build can prove, once per seam.**
 | The banner's date and the © year                             | The build has no Visitor, so they ship in the page's Locale and UTC (ADR-0009); only the HTML shows that it does. |
 | A missing address under `/es`                                | The server renders the error page at `/__nuxt_error`, so only a response shows the address the Visitor asked for. |
 | Each Locale's page as a static file                          | A static file and a per-request render serve the same HTML, so it checks the build's output directory (ADR-0008). |
+| The images a link preview names                              | The tags are made in `app.vue` and the files by `pnpm og`; only a served page shows they agree.                   |
 | One refused Enquiry                                          | It proves the path is served.                                                                                     |
 
 Everything else has an owner elsewhere: the head in `test/nuxt/app.test.ts`, the

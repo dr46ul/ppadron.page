@@ -58,10 +58,12 @@ Content is loaded per Locale instead, depends on a bundle measurement no one has
 made yet.
 
 **A third Locale is mostly translation work:** a Message file and a set of
-Content modules. The code then names the Locale in four places:
+Content modules. The code then names the Locale in five places:
 
 - `i18n.locales` in `nuxt.config.ts`, for its URL and its Message file.
 - `routeRules` in `nuxt.config.ts`, so its page is prerendered. Without the
   rule a function renders it on every visit, against ADR-0008.
 - `datetimeFormats` in `i18n/i18n.config.ts`, for its dates.
 - `written()` in `app/utils/content.ts`, for its Content.
+- `LOCALES` in `scripts/og-images.mjs`, for its link preview. Run `pnpm og` to
+  draw it.
