@@ -57,6 +57,15 @@ to the create script.
 
 ## Cleaning up
 
-`git worktree list` shows what exists. Remove one with
-`git worktree remove --force .worktrees/<name>` and delete its branch if it is
-merged; `git worktree prune` clears entries whose directory is already gone.
+Once the PR is merged, run `pnpm worktree:done <name>`. It removes the worktree
+and its branch, then brings `main` up to date if the main checkout is clean and
+on it. It refuses when anything would be lost, and names what: a commit in no
+merged PR, a changed or untracked file, or an ignored one that no tool writes
+again, such as `.env`.
+
+When it refuses, [`worktree-done.md`](worktree-done.md) shows each message and
+what to do about it.
+
+`git worktree list` shows what exists. For a worktree that never had a PR, look
+at what it holds first, then `git worktree remove --force .worktrees/<name>`.
+`git worktree prune` clears entries whose directory is already gone.

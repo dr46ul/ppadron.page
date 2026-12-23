@@ -16,6 +16,7 @@
     "board": "node scripts/board.mjs",
     "comments": "node scripts/comments.mjs",
     "look": "node scripts/look.mjs",
+    "worktree:done": "node scripts/worktree-done.ts",
     "test": "vitest run --coverage",
     "test:unit": "vitest --project unit",
     "test:nuxt": "vitest --project nuxt",
