@@ -1,5 +1,5 @@
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { byLocale, en, fill, inEachLocale, markElements } from '~~/test/nuxt/messages'
 import Unknown from '~/components/session/output/Unknown.vue'
 
@@ -54,16 +54,6 @@ describe('unknown output', () => {
       tag: 'BUTTON',
       drawn: ['link', 'link-accent'],
     })
-  })
-
-  it('keeps the help click from reaching the session behind it', async () => {
-    const component = await mount()
-    const behind = vi.fn()
-    component.element.parentElement!.addEventListener('click', behind)
-
-    await component.find('button').trigger('click')
-
-    expect(behind).not.toHaveBeenCalled()
   })
 
   it('prints no command of its own', async () => {

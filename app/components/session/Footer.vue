@@ -19,7 +19,6 @@ defineProps<{ profile: Profile, year: string }>()
         class="link link-hover focus-visible:outline-accent"
         :href="profile.links.github"
         rel="noopener"
-        @click.stop
       >
         GitHub
       </a>
@@ -27,7 +26,6 @@ defineProps<{ profile: Profile, year: string }>()
         class="link link-hover focus-visible:outline-accent"
         :href="profile.links.linkedin"
         rel="noopener"
-        @click.stop
       >
         LinkedIn
       </a>

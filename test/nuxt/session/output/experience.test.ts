@@ -1,6 +1,6 @@
 import type { Role } from '#data/experience'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { roleFixture } from '~~/test/nuxt/content'
 import { en } from '~~/test/nuxt/messages'
 import { roleOf } from '~~/test/nuxt/text-role'
@@ -201,18 +201,6 @@ describe('experience output', () => {
       const component = await mount([])
 
       expect(component.findAll('button')).toHaveLength(0)
-    })
-
-    it('keeps the click from reaching the session behind it', async () => {
-      const component = await mount([
-        roleFixture(),
-      ])
-      const behind = vi.fn()
-      component.element.parentElement!.addEventListener('click', behind)
-
-      await component.get('button').trigger('click')
-
-      expect(behind).not.toHaveBeenCalled()
     })
 
     describe('with text selected', () => {

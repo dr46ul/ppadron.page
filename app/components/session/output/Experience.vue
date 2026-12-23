@@ -42,12 +42,11 @@ function open(event: MouseEvent, slug: string) {
 
         <div>
           <!-- The button stops at the name so the summary below stays plain
-               text to select. `.stop` because the session behind it would put
-               the caret in the prompt and take focus off the list. -->
+               text to select. -->
           <button
             type="button"
             class="group flex w-full flex-wrap items-baseline gap-x-3 text-left select-text pointer-coarse:min-h-11 pointer-coarse:items-center"
-            @click.stop="open($event, role.slug)"
+            @click="open($event, role.slug)"
           >
             <span class="decoration-edge group-hover:text-accent text-prose font-semibold underline underline-offset-4">{{ role.company }}</span>
             <span class="text-muted text-meta">

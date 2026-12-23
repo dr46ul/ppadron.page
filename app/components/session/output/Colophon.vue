@@ -24,7 +24,6 @@ const repoLabel = computed(() =>
         class="link link-accent link-hover mt-3 inline-block"
         :href="profile.links.repo"
         rel="noopener"
-        @click.stop
       >
         → {{ repoLabel }}
       </a>

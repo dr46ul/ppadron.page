@@ -100,12 +100,27 @@ const lastLogin = computed(() =>
 const year = computed(() => d(visitedAt.value, { key: 'year', timeZone: timeZone.value }))
 
 /**
+ * What keeps the focus a click gave it. A form in the Transcript counts whole,
+ * gaps and all; the prompt's own is outside `main`, so its gaps still focus it.
+ */
+const keepsFocus = 'a, button, dialog, main form'
+
+/** Reads the event's path, which still holds an element its own handler has just removed. */
+function landedOnControl(event: MouseEvent) {
+  return event.composedPath().some(node =>
+    node instanceof Element && node.matches(keepsFocus),
+  )
+}
+
+/**
  * Clicking the dead space puts the caret back, the way a terminal does. Not
  * over a selection, which a drag or a double-click leaves behind and focusing
  * the input would discard, and not on touch, where it raises the on-screen
  * keyboard over the text just tapped.
  */
 function focusPrompt(event: MouseEvent) {
+  if (landedOnControl(event))
+    return
   if (event instanceof PointerEvent && event.pointerType === 'touch')
     return
   if (hasSelection())

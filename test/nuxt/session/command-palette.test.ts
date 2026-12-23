@@ -1,7 +1,7 @@
 import type { ThemeChoice } from '#shared/theme'
 import type { MetaCommand, SessionCommand } from '~/utils/shell'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { en, fill } from '~~/test/nuxt/messages'
 import CommandPalette from '~/components/session/CommandPalette.vue'
 
@@ -471,16 +471,6 @@ describe('command palette', () => {
       await component.find('[role="listbox"]').trigger('click')
 
       expect(component.emitted('update:open')).toBeUndefined()
-    })
-
-    it('keeps a click from reaching the session behind it', async () => {
-      const component = await mount()
-      const behind = vi.fn()
-      component.element.parentElement!.addEventListener('click', behind)
-
-      await component.find('[role="listbox"]').trigger('click')
-
-      expect(behind).not.toHaveBeenCalled()
     })
   })
 

@@ -1,6 +1,6 @@
 import type { Profile } from '#data/profile'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { profileFixture } from '~~/test/nuxt/content'
 import { en } from '~~/test/nuxt/messages'
 import { roleOf } from '~~/test/nuxt/text-role'
@@ -133,16 +133,6 @@ describe('whoami output', () => {
     await component.get('button').trigger('click')
 
     expect(component.emitted('background')).toHaveLength(1)
-  })
-
-  it('keeps the background click from reaching the session behind it', async () => {
-    const component = await mount()
-    const behind = vi.fn()
-    component.element.parentElement!.addEventListener('click', behind)
-
-    await component.get('button').trigger('click')
-
-    expect(behind).not.toHaveBeenCalled()
   })
 
   it('holds no placeholder markers of its own', async () => {

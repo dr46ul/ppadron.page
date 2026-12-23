@@ -157,17 +157,6 @@ describe('prompt bar', () => {
 
       expect(isOpen(component)).toBe(true)
     })
-
-    it('keeps its click from reaching the session, which would pull focus to the prompt', async () => {
-      const component = await mount()
-      const behind = vi.fn()
-      document.body.addEventListener('click', behind)
-
-      await commandsButton(component).trigger('click')
-      document.body.removeEventListener('click', behind)
-
-      expect(behind).not.toHaveBeenCalled()
-    })
   })
 
   describe('the shortcut', () => {

@@ -118,17 +118,6 @@ describe('colophon output', () => {
       .toEqual([])
   })
 
-  it('keeps a link click from reaching the session behind it', async () => {
-    const component = await mount()
-    const behind = vi.fn()
-    component.element.parentElement!.addEventListener('click', behind)
-
-    for (const link of component.findAll('a'))
-      await link.trigger('click')
-
-    expect(behind).not.toHaveBeenCalled()
-  })
-
   it('holds no placeholder markers of its own', async () => {
     const component = await mount()
 

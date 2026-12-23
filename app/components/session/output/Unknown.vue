@@ -19,7 +19,7 @@ const emit = defineEmits<{ help: [] }>()
         <button
           type="button"
           class="link link-accent"
-          @click.stop="emit('help')"
+          @click="emit('help')"
         >
           {{ helpCommand }}
         </button>
