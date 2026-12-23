@@ -145,11 +145,14 @@ export function rolePath(slug: string) {
   return ROLE_DIRECTORY + slug
 }
 
+export type SettingChange<Locale extends string>
+  = | { kind: 'theme', choice: ThemeChoice | 'toggle' }
+    | { kind: 'lang', locale: Locale | 'next' }
+
 export type Interpretation<Locale extends string>
   = | { kind: 'reset' }
     | { kind: 'clear' }
-    | { kind: 'theme', choice: ThemeChoice | 'toggle' }
-    | { kind: 'lang', locale: Locale | 'next' }
+    | SettingChange<Locale>
     | {
       kind: 'print'
       output: SessionOutput

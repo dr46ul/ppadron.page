@@ -17,8 +17,9 @@ and takes overrides. A test that depends on a value passes it as an override, so
 the value stays visible in that test.
 
 **A composable with a mount hook is called in `hosted(…)`**, from
-`test/nuxt/hosted.ts`. Outside a component `onMounted` never runs. `useSession()`
-needs it, because it calls `useTheme()`.
+`test/nuxt/hosted.ts`. Outside a component `onMounted` never runs. `useTheme()` has
+one, so `useSettings()` needs it too. `useSession()` has none: its tests call it
+directly and hand it a record in place of the settings and the scrolling.
 
 **`mountSuspended` resolves with the component already mounted.** To see what it
 held before `onMounted`, mount a probe that copies the value out during `setup()`,

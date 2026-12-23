@@ -6,7 +6,7 @@ import { defineComponent } from 'vue'
  * `Terminal` calls it: one with a mount hook does nothing but warn outside one.
  *
  * @example
- * hosted(() => useSession(['kiln-and-ash'])).exec('help')
+ * hosted(useTheme).set('dark')
  */
 export function hosted<T>(composable: () => T): T {
   const returned: T[] = []

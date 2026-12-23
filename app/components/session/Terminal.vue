@@ -21,20 +21,14 @@ import { COMMANDS, commands, metaCommands } from '~/utils/shell'
 
 // The Outputs below never pick a Locale's Content; they receive it already in
 // the right language.
-const { d, locale, setLocale } = useI18n()
+const { d } = useI18n()
+const { theme, locale, localeCodes, change } = useSettings()
 const content = computed(() => contentFor(locale.value))
 const profile = computed(() => content.value.profile)
 const roles = computed(() => content.value.roles)
 const recommendations = computed(() => content.value.recommendations)
 
-const blocks = new Map<number, Element>()
-
-function holdBlock(id: number, block: unknown) {
-  if (block instanceof Element)
-    blocks.set(id, block)
-  else
-    blocks.delete(id)
-}
+const { hold, ...following } = useFollowing()
 
 // Terminal is the only session consumer: no output component injects it, so
 // there is nothing to provide down the tree. See
@@ -50,7 +44,12 @@ const {
   completion,
   recall,
   enquiry,
-} = useSession(roles.value.map(role => role.slug), id => blocks.get(id))
+} = useSession({
+  roleSlugs: roles.value.map(role => role.slug),
+  localeCodes,
+  change,
+  following,
+})
 
 const helpCommand = COMMANDS.help.cmd
 const whoamiCommand = COMMANDS.whoami.cmd
@@ -59,19 +58,6 @@ const backgroundCommand = COMMANDS.background.cmd
 const promptBar = useTemplateRef('promptBar')
 
 const paletteOpen = ref(false)
-
-const theme = useTheme()
-
-const themeChoice = computed({
-  get: () => theme.choice.value,
-  set: theme.set,
-})
-
-/** Choosing a Locale goes to its URL, so the page a Visitor shares is the language they read. */
-const localeChoice = computed({
-  get: () => locale.value,
-  set: setLocale,
-})
 
 const commandLabel = useCommandLabel()
 
@@ -170,7 +156,7 @@ function focusPrompt(event: MouseEvent) {
         <div
           v-for="entry in entries"
           :key="entry.id"
-          :ref="block => holdBlock(entry.id, block)"
+          :ref="block => hold(entry.id, block)"
           :data-entry="entry.id"
           class="mb-[4.5rem] scroll-mt-10 last:mb-0"
         >
@@ -259,8 +245,8 @@ function focusPrompt(event: MouseEvent) {
 
     <SessionCommandPalette
       v-model:open="paletteOpen"
-      v-model:theme="themeChoice"
-      v-model:locale="localeChoice"
+      v-model:theme="theme"
+      v-model:locale="locale"
       :commands
       :meta-commands
       :recognises
