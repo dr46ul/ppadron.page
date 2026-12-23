@@ -64,26 +64,44 @@ function runningServer() {
 
 async function startServer() {
   const port = 3000 + Math.floor(Math.random() * 1000)
-  const server = spawn('pnpm', [
-    'exec',
-    'nuxt',
+  const url = `http://localhost:${port}/`
+  // Not through `pnpm exec`: killing that leaves the nuxt it started running.
+  const server = spawn('node_modules/.bin/nuxt', [
     'dev',
     '--host',
     'localhost',
     '--port',
     String(port),
-  ], { stdio: 'ignore' })
-  const url = `http://localhost:${port}/`
-  for (let attempt = 0; attempt < 120; attempt++) {
-    try {
-      if ((await fetch(url)).ok)
-        return { url, server }
-    }
-    catch {}
-    await new Promise(resolve => setTimeout(resolve, 1000))
+  ], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  // Also when the browser fails to launch or the run is cut short.
+  process.on('exit', () => server.kill())
+  process.on('SIGINT', () => process.exit(130))
+  process.on('SIGTERM', () => process.exit(143))
+
+  let log = ''
+  server.stdout.on('data', chunk => log += chunk)
+  server.stderr.on('data', chunk => log += chunk)
+
+  const deadline = AbortSignal.timeout(120_000)
+  while (!deadline.aborted && server.exitCode === null) {
+    const response = await fetch(url, { signal: deadline }).catch(() => undefined)
+    if (response?.ok)
+      return { url, server }
+    // Nuxt answers 503 while it starts, so any other refusal is the page's own.
+    if (response && response.status !== 503)
+      fail(`the page answered ${response.status}`, log)
+    await new Promise(resolve => setTimeout(resolve, 250))
   }
-  server.kill()
-  throw new Error(`nuxt dev did not answer on ${url} within two minutes`)
+  fail(deadline.aborted
+    ? 'nuxt dev did not answer within two minutes'
+    : `nuxt dev exited with ${server.exitCode}`, log)
+}
+
+function fail(reason, log) {
+  console.error(`${log.trim()}\n\npnpm look: ${reason}; its log is above.`)
+  process.exit(1)
 }
 
 const live = runningServer()
