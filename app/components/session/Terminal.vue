@@ -56,9 +56,6 @@ const helpCommand = COMMANDS.help.cmd
 const whoamiCommand = COMMANDS.whoami.cmd
 const backgroundCommand = COMMANDS.background.cmd
 
-/** The terminal the banner says the Visitor logged in on: an identifier, so no Locale touches it. */
-const tty = 'ttys002'
-
 const promptBar = useTemplateRef('promptBar')
 
 const paletteOpen = ref(false)
@@ -149,33 +146,7 @@ function focusPrompt(event: MouseEvent) {
     <main class="session-gutter flex-1 py-10">
       <!-- A session opens with a login banner, not a header. `clear` leaves it:
            it says who this is, which an emptied page would otherwise not. -->
-      <SessionBanner>
-        <p class="text-subtle">
-          {{ $t('banner.lastLogin', { date: lastLogin, tty }) }}
-        </p>
-        <!-- One line: Vue drops whitespace that holds a line break between
-             two elements, and the space before the byline would go with it. -->
-        <p class="mt-3">
-          <span class="font-semibold">ppadron.page</span> <span class="text-subtle">{{ $t('banner.byline', { name: profile.name, headline: profile.headline }) }}</span>
-        </p>
-        <!-- Whether Pavel is open is the Profile's to say, and so is how it is
-             worded; `open` decides only whether the line is accented. -->
-        <p class="mt-1">
-          <span
-            data-availability
-            :class="
-              profile.availability.open ? 'text-accent' : 'text-subtle'
-            "
-          >{{ profile.availability.label }}</span>
-          <!-- The label is the Profile's, and may or may not end in a full
-             stop, so the separator is this component's to supply. -->
-          <span class="text-subtle">
-            · {{ entries.length > 0
-              ? $t('banner.printed')
-              : $t('banner.empty') }}
-          </span>
-        </p>
-      </SessionBanner>
+      <SessionBanner :profile :session="{ lastLogin, transcriptEmpty: entries.length === 0 }" />
 
       <!-- Plain text in reading order rather than a live region: `clear` is
            the Visitor's own action and focus stays on the prompt. -->

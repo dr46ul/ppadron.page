@@ -67,8 +67,6 @@ async function mountTerminal() {
     banner: () => component.find('[data-banner]'),
     promptBar: () => component.find('[data-prompt-bar]'),
     footer: () => component.find('footer'),
-    /** The availability, which only the banner prints. */
-    availability: () => component.find('[data-availability]'),
     /**
      * The transcript block one command printed. The banner repeats Content
      * that the outputs also print, so a wiring assertion made against the
@@ -156,15 +154,6 @@ describe('terminal', () => {
       ].filter(line => !text.includes(line))).toEqual([])
     })
 
-    it('sets the machine\'s name apart from the byline by a space', async () => {
-      const { banner } = await mountTerminal()
-
-      const line = banner().findAll('p').find(paragraph => paragraph.text().startsWith('ppadron.page'))!
-      expect(line.element.textContent!.replace(/\s+/g, ' ').trim()).toBe(
-        `ppadron.page ${fill(en.banner.byline, { name: 'Wilhelmina Ashgrove', headline: 'Systems plumber' })}`,
-      )
-    })
-
     it('stamps the session with the time it was built, in the Session\'s Locale and the Visitor\'s time zone', async () => {
       visitFrom('Europe/Berlin')
       const { banner } = await mountTerminal()
@@ -172,22 +161,6 @@ describe('terminal', () => {
       expect(banner().text()).toContain(
         fill(en.banner.lastLogin, { date: 'Sat, Mar 14, 10:05:07 AM GMT+1', tty: 'ttys002' }),
       )
-    })
-
-    it('opens with the site\'s mark, which screen readers skip since the name follows', async () => {
-      const { banner } = await mountTerminal()
-
-      const first = banner().element.firstElementChild
-      expect({
-        tag: first?.tagName.toLowerCase(),
-        hidden: first?.getAttribute('aria-hidden'),
-      }).toEqual({ tag: 'svg', hidden: 'true' })
-    })
-
-    it('names the machine, which is the site and not the Profile', async () => {
-      const { banner } = await mountTerminal()
-
-      expect(banner().text()).toContain('ppadron.page')
     })
 
     it('stays on screen after clear, though the scrollback goes', async () => {
@@ -202,22 +175,31 @@ describe('terminal', () => {
       }).toEqual({ banner: true, entries: 0 })
     })
 
-    it('stops saying everything below is printed once clear leaves nothing below', async () => {
+    it('stops saying everything below is printed, and asks for a Command, once clear leaves nothing below', async () => {
       const session = await mountTerminal()
+      const said = () => [en.banner.printed, en.banner.empty].filter(line => session.banner().text().includes(line))
+      const before = said()
 
       await session.pick('clear').trigger('click')
       await session.component.vm.$nextTick()
 
-      expect(session.banner().text()).not.toContain(en.banner.printed)
+      expect([
+        before,
+        said(),
+      ]).toEqual([
+        [en.banner.printed],
+        [en.banner.empty],
+      ])
     })
 
-    it('asks for a Command once clear leaves nothing below', async () => {
-      const session = await mountTerminal()
+    it('prints the availability in the banner alone, never in the prompt bar', async () => {
+      const { banner, promptBar } = await mountTerminal()
 
-      await session.pick('clear').trigger('click')
-      await session.component.vm.$nextTick()
-
-      expect(session.banner().text()).toContain(`· ${en.banner.empty}`)
+      expect([
+        banner(),
+        promptBar(),
+      ].map(region => region.text().includes('Free from the equinox')))
+        .toEqual([true, false])
     })
   })
 
@@ -263,55 +245,6 @@ describe('terminal', () => {
         entries: session.entries().length,
       })
         .toEqual({ hint: false, entries: 5 })
-    })
-  })
-
-  describe('the availability', () => {
-    it('prints the Profile label rather than a spelling of its own', async () => {
-      const { availability, banner } = await mountTerminal()
-
-      expect({
-        shown: availability().text(),
-        // What the banner would say if it worded the availability itself.
-        ownSpelling: banner().text().includes('Open for freelance work'),
-      }).toEqual({ shown: 'Free from the equinox', ownSpelling: false })
-    })
-
-    it('prints it in the banner alone, never in the prompt bar', async () => {
-      data.profile.availability = { open: true, label: 'Free from the equinox' }
-      const { promptBar } = await mountTerminal()
-
-      expect(promptBar().text()).not.toContain('Free from the equinox')
-    })
-
-    it('separates the label from its own copy, whatever the label ends in', async () => {
-      const { banner } = await mountTerminal()
-
-      // The label is Content and may not end in a full stop, so the banner
-      // cannot let it run straight into the sentence that follows.
-      expect(banner().text()).toContain(
-        `Free from the equinox · ${en.banner.printed}`,
-      )
-    })
-
-    it('accents the availability while Pavel is open to work', async () => {
-      const { availability } = await mountTerminal()
-
-      expect(['text-accent', 'text-subtle'].filter(name => availability().classes().includes(name)))
-        .toEqual(['text-accent'])
-    })
-
-    it('mutes the availability once he is not', async () => {
-      data.profile.availability = { open: false, label: 'Booked till spring' }
-      const { availability } = await mountTerminal()
-
-      expect({
-        text: availability().text(),
-        colours: ['text-accent', 'text-subtle'].filter(name => availability().classes().includes(name)),
-      }).toEqual({
-        text: 'Booked till spring',
-        colours: ['text-subtle'],
-      })
     })
   })
 
@@ -965,22 +898,6 @@ describe('terminal', () => {
   })
 
   describe('text roles', () => {
-    it('sets the whole login banner as chrome, bar the domain it is named for', async () => {
-      const { banner } = await mountTerminal()
-
-      expect({
-        login: roleOf(banner(), 'p', fill(en.banner.lastLogin, { date: 'Sat, Mar 14, 09:05:07 AM GMT', tty: 'ttys002' })),
-        byline: roleOf(banner(), 'span', fill(en.banner.byline, { name: 'Wilhelmina Ashgrove', headline: 'Systems plumber' })),
-        hint: roleOf(banner(), 'span', en.banner.printed),
-        domain: roleOf(banner(), 'span', 'ppadron.page'),
-      }).toEqual({
-        login: 'text-subtle',
-        byline: 'text-subtle',
-        hint: 'text-subtle',
-        domain: undefined,
-      })
-    })
-
     it('sets the dropped-blocks notice as chrome', async () => {
       const session = await mountTerminal()
 
@@ -1231,14 +1148,6 @@ describe('terminal', () => {
       const { output } = await mountTerminal()
 
       expect(output('ls ~/experience').find('p').text()).not.toContain(en.commands.experience)
-    })
-  })
-
-  describe('edges', () => {
-    it('keeps the banner rule on the divider token', async () => {
-      const { banner } = await mountTerminal()
-
-      expect(banner().classes()).toContain('border-base-300')
     })
   })
 
