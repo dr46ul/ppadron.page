@@ -1,3 +1,4 @@
+import type { VueWrapper } from '@vue/test-utils'
 import type { Content } from '~/utils/content'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,6 +8,7 @@ import { byLocale, en, fill, inEachLocale, loadSpanish, markElements, plural } f
 import { roleOf } from '~~/test/nuxt/text-role'
 import { visitFrom } from '~~/test/nuxt/visit-from'
 import Terminal from '~/components/session/Terminal.vue'
+import { commands } from '~/utils/shell'
 
 /**
  * Terminal takes no props, so `contentFor` is the only seam to substitute at.
@@ -882,16 +884,56 @@ describe('terminal', () => {
       expect(focus).toHaveBeenCalled()
     })
 
-    it('stays put when the commands button is clicked, so the palette keeps focus', async () => {
-      const { component } = await mountTerminal()
+    /** Whether a click on each element pulls the caret back to the prompt. */
+    function pullsCaret(component: VueWrapper, elements: Element[]) {
       const focus = vi.spyOn(
         component.find<HTMLInputElement>('#prompt').element,
         'focus',
       )
+      return elements.map((element) => {
+        focus.mockClear()
+        element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+        return focus.mock.calls.length > 0
+      })
+    }
 
-      await component.find('[data-commands]').trigger('click')
+    it('stays put when any link or button on the page is clicked, whichever Output printed it', async () => {
+      data.recommendations = [
+        recommendationFixture(),
+        recommendationFixture(),
+      ]
+      const { component, run, output, settle } = await mountTerminal()
+      // Only what the load has not printed: a second round would reach the
+      // scrollback cap and drop blocks while they are being clicked.
+      for (const cmd of [
+        ...commands.map(listed => listed.cmd),
+        'fire kiln',
+      ].filter(cmd => !output(cmd)))
+        await run(cmd)
+      // The palette's own buttons switch the theme and the Locale, which the
+      // tests after this one share.
+      const controls = component.findAll('a, button')
+        .map(control => control.element)
+        .filter(control => !control.closest('dialog'))
 
-      expect(focus).not.toHaveBeenCalled()
+      const pulled = pullsCaret(component, controls)
+      await settle()
+
+      expect({
+        clicked: controls.length > 0,
+        pulled: controls.filter((_, index) => pulled[index]).map(control => control.outerHTML),
+      }).toEqual({ clicked: true, pulled: [] })
+    })
+
+    it.each([
+      ['stays put on a click between the fields of the Enquiry form', 'main form fieldset', false],
+      ['stays put on a click in the palette', '[role="listbox"]', false],
+      ['goes back to the prompt from the rest of the prompt bar', '[data-prompt-bar] form', true],
+    ])('%s', async (_, selector, expected) => {
+      const { component, run } = await mountTerminal()
+      await run('mail pavel')
+
+      expect(pullsCaret(component, [component.get(selector).element])).toEqual([expected])
     })
   })
 

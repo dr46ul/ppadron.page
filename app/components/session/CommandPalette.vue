@@ -134,10 +134,7 @@ onMounted(() => {
     :aria-label="$t('palette.dialog')"
     class="modal bg-base-100/70 backdrop-blur-[2px]"
     @close="open = false"
-    @click.stop
   >
-    <!-- `.stop` on the dialog keeps a click in the palette from reaching the
-         Session behind it, which refocuses the prompt. -->
     <!-- The modal box caps its width and pads itself; the palette sizes its own
          box and lets each row pad itself so the row highlight runs edge to edge. -->
     <div class="modal-box bg-base-200 text-base-content border-edge max-h-[min(40rem,calc(100dvh-3rem))] w-[min(36rem,calc(100vw-2rem))] max-w-none flex flex-col border p-0 shadow-2xl">

@@ -306,16 +306,6 @@ describe('contact output', () => {
     })
   })
 
-  it('keeps a click in the form from reaching the session behind it', async () => {
-    const component = await mount()
-    const behind = vi.fn()
-    component.element.parentElement!.addEventListener('click', behind)
-
-    await component.find('[name="name"]').trigger('click')
-
-    expect(behind).not.toHaveBeenCalled()
-  })
-
   it('holds no address and no placeholder of its own', async () => {
     const component = await mount({ state: 'failed', email: 'pavel@example.test' })
 

@@ -93,17 +93,6 @@ describe('session footer', () => {
       .toEqual([])
   })
 
-  it('keeps a link click from reaching the session behind it', async () => {
-    const component = await mount()
-    const behind = vi.fn()
-    component.element.parentElement!.addEventListener('click', behind)
-
-    for (const link of component.findAll('a'))
-      await link.trigger('click')
-
-    expect(behind).not.toHaveBeenCalled()
-  })
-
   it('sets the notice as chrome', async () => {
     expect(roleOf(await mount(), 'p', '©')).toBe('text-subtle')
   })

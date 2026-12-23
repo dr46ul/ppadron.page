@@ -114,7 +114,7 @@ watchPostEffect(() => {
       {{ $t('contact.lede') }}
     </p>
 
-    <form class="max-w-xl" @submit.prevent="submit" @click.stop>
+    <form class="max-w-xl" @submit.prevent="submit">
       <!-- The fields are 16px at every width: iOS Safari zooms the page on
            focusing a smaller input and does not zoom back out. Once sent they
            are read-only rather than disabled, so the Visitor can still select

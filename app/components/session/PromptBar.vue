@@ -153,7 +153,7 @@ defineExpose({
         data-commands
         aria-haspopup="dialog"
         class="btn btn-outline btn-accent btn-sm border-edge text-muted hover:border-accent hover:text-accent-content text-meta ml-auto shrink-0 gap-2 px-2.5 font-normal"
-        @click.stop="paletteOpen = true"
+        @click="paletteOpen = true"
       >
         <svg
           aria-hidden="true"

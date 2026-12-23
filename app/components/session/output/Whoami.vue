@@ -39,7 +39,7 @@ const emit = defineEmits<{ background: [] }>()
           <button
             type="button"
             class="link link-accent"
-            @click.stop="emit('background')"
+            @click="emit('background')"
           >
             {{ backgroundCommand }}
           </button>

@@ -92,16 +92,6 @@ describe('recommendations output', () => {
       })
     })
 
-    it('keeps the click from reaching the session behind it', async () => {
-      const component = await three()
-      const behind = vi.fn()
-      component.element.parentElement!.addEventListener('click', behind)
-
-      await component.get('li button').trigger('click')
-
-      expect(behind).not.toHaveBeenCalled()
-    })
-
     describe('in motion', () => {
       afterEach(() => {
         vi.restoreAllMocks()

@@ -148,12 +148,10 @@ function move(event: KeyboardEvent) {
           class="border-base-300 border-t border-dashed last:border-b"
           :class="arrived === index && 'recommendation-arrive'"
         >
-          <!-- `.stop` because the session behind it would put the caret in the
-               prompt and take focus off the list. -->
           <button
             type="button"
             class="group grid w-full grid-cols-[1.5ch_minmax(0,1fr)_auto] items-baseline gap-x-3 py-2.5 text-left pointer-coarse:min-h-11"
-            @click.stop="read($event, index)"
+            @click="read($event, index)"
           >
             <span aria-hidden="true" class="recommendation-mark text-subtle group-hover:text-accent group-focus-visible:text-accent" />
             <span class="min-w-0">
